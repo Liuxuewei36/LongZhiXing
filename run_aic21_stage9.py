@@ -67,8 +67,15 @@ def extract(path,args):
     finally:cap.release()
     if not i:raise RuntimeError('No decoded frames')
     target=min(n,round(args.seconds*fps)) if args.seconds and n>0 else n
-    if target>0 and i!=target:raise RuntimeError(f'Decoded {i}, expected {target}')
-    return dict(metadata=dict(video=path.name,original_size=list(size),fps=fps,processed_frames=i,model=det.name,hardware=acc.info(),elapsed_seconds=time.perf_counter()-start),sample_fields=SAMPLE_FIELDS,tracks=[track_features(tid,seq,fps,*size,12,.035,1.) for tid,seq in sorted(rows.items())])
+    nominal_diff=i-n if n>0 else 0
+    decode_state=(
+        f'自然 EOF：实际解码 {i} 帧，目标 {target} 帧 / 标称 {n} 帧（差 {nominal_diff:+d} 帧）'
+        if target>0 and i<target
+        else (f'完成解码 {i} 帧（标称 {n} 帧，差 {nominal_diff:+d} 帧）' if n>0 and i!=n else f'完成解码 {i} 帧')
+    )
+    if target>0 and i<target:
+        print(f'[EOF] {decode_state}',flush=True)
+    return dict(metadata=dict(video=path.name,original_size=list(size),fps=fps,nominal_frames=n,target_frames=target,processed_frames=i,frame_count_diff=nominal_diff,decode_state=decode_state,model=det.name,hardware=acc.info(),elapsed_seconds=time.perf_counter()-start),sample_fields=SAMPLE_FIELDS,tracks=[track_features(tid,seq,fps,*size,12,.035,1.) for tid,seq in sorted(rows.items())])
 
 def render_video(path,out,data,roi,routes,events):
     # Offline replay only: no use of future turn classification before event.
@@ -103,8 +110,10 @@ def render_video(path,out,data,roi,routes,events):
 def evaluate(lib,recognition,im,data,out,args):
     out.mkdir(parents=True,exist_ok=True);save_json(out/'recognition.json',recognition)
     if recognition['status']!='recognized':return dict(status='unknown',reason=recognition['reason'])
-    w,h=data['metadata']['original_size'];roi,routes=lib.calibrated(recognition,w/h);end=round(args.seconds*data['metadata']['fps']) if args.seconds else None
-    rows,events,stats=count_tracks(data,roi,routes,end,policy=args.match_policy);csv_write(out/'tracks.csv',rows);csv_write(out/'events.csv',events);write_image(out/'scene_preview.jpg',overlay(im,roi,routes));report=dict(scene_status='recognized',camera=recognition['camera'],match_policy=args.match_policy,**stats,scope='Known-scene digitized MOI; approximate ROI exits; counts are predictions, not official score. Ramps excluded. No physical lane IDs.')
+    meta=data['metadata'];w,h=meta['original_size'];roi,routes=lib.calibrated(recognition,w/h);end=round(args.seconds*meta['fps']) if args.seconds else None
+    rows,events,stats=count_tracks(data,roi,routes,end,policy=args.match_policy);csv_write(out/'tracks.csv',rows);csv_write(out/'events.csv',events);write_image(out/'scene_preview.jpg',overlay(im,roi,routes))
+    extra=dict(decoded_frames=meta.get('processed_frames'),nominal_frames=meta.get('nominal_frames'),frame_count_diff=meta.get('frame_count_diff'),decode_state=meta.get('decode_state'))
+    report=dict(scene_status='recognized',camera=recognition['camera'],match_policy=args.match_policy,**{k:v for k,v in extra.items() if v is not None},**stats,scope='Known-scene digitized MOI; approximate ROI exits; counts are predictions, not official score. Ramps excluded. No physical lane IDs.')
     save_json(out/'metrics.json',report);return report
 
 def main():

@@ -1,0 +1,20 @@
+# Local machine path overrides template.
+# Copy this file to `configs/local_paths.yaml` (already gitignored) when datasets,
+# raw videos, or weight files live outside the repository directory on your machine.
+# Leave values empty or omit keys to fall back to default project-relative paths.
+
+datasets:
+  aic21_dataset: "data/AIC21_Track1_Vehicle_Counting"
+  aic21_processed_stage1: "data/aic21_processed/stage1"
+  textured_eval_dir: "data/evaluation_textured_v1"
+
+videos:
+  aicc22_video: "data/real/AICC22-Custom/AICC22-Custom_Original-video.mp4"
+  aicc22_gt: "data/real/AICC22-Custom/AICC22-Custom_GroundTruth.json"
+  demo_video: "data/demo_traffic.mp4"
+
+weights:
+  weights_dir: "weights"
+  baseline_weights: "weights/yolov8n.pt"
+  custom_weights: "weights/bifpn_cbam.pt"
+  onnx_weights: "weights/exports/yolov8n_416.onnx"

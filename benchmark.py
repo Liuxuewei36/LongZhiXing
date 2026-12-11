@@ -14,6 +14,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import cv2
 import numpy as np
+import torch
 from scipy.optimize import linear_sum_assignment
 from core.detector import YOLODetector, SyntheticDetector, baseline_weights
 from core.hardware_accel import HardwareAccelerator, processing_frame
@@ -66,6 +67,10 @@ def benchmark_video(
             detections = detector.detect(warm_frame)
             tracks = warm_tracker.update(detections, warm_frame)
             warm_tracker.annotate(warm_frame, tracks)
+        if getattr(detector, "is_onnx", False) and getattr(
+            detector, "resolved_device", accel.config.device
+        ).startswith("cuda"):
+            detector.verify_onnx_providers()
         accel.synchronize()
         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
     tp = fp = fn = 0
@@ -132,11 +137,12 @@ def benchmark_video(
 
 def validate_detection(detector, dataset):
     """使用本机解析的数据集配置验证车辆类别检测指标。"""
+    cfg = getattr(detector, "effective_config", detector.accelerator.config)
     metrics = detector.model.val(
         data=str(runtime_dataset_yaml(dataset)),
         workers=dataloader_workers(),
-        device=detector.accelerator.config.device,
-        imgsz=detector.accelerator.config.imgsz,
+        device=cfg.device,
+        imgsz=cfg.imgsz,
         plots=False,
         verbose=False,
     )
@@ -240,17 +246,29 @@ def main():
                 else "untrained_architecture_timing_only"
             )
             if name == "YOLOv8n":
-                detector = YOLODetector(accel)
+                detector = YOLODetector(accel, allow_cpu_fallback=False)
             elif args.custom_weights:
-                detector = YOLODetector(accel, args.custom_weights)
+                detector = YOLODetector(
+                    accel, args.custom_weights, allow_cpu_fallback=False
+                )
                 status = "user_supplied_checkpoint_training_not_independently_verified"
             else:
                 model = build_custom_model(baseline_weights())
                 initialized = ROOT / Path("weights", "custom_initialized_UNTRAINED.pt")
                 model.save(str(initialized))
-                detector = YOLODetector(accel, initialized)
-            complexity = model_complexity(detector.model.model, accel.config.imgsz)
-            detector.warmup()  # profiling and model initialization excluded
+                detector = YOLODetector(accel, initialized, allow_cpu_fallback=False)
+            if not getattr(detector, "is_onnx", False) and isinstance(
+                detector.model.model, torch.nn.Module
+            ):
+                complexity = model_complexity(detector.model.model, accel.config.imgsz)
+            else:
+                complexity = {
+                    "parameters": None,
+                    "gflops_conv_linear": None,
+                    "image_size": accel.config.imgsz,
+                    "profile_batch": 1,
+                    "flops_scope": "skipped_for_onnx_or_non_nn_module",
+                }
             results = benchmark_video(
                 detector,
                 accel,

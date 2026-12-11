@@ -135,6 +135,14 @@ class LaneCounter:
 
 class TrafficTracker:
     def __init__(self, fps=25, lanes=None):
+        if (
+            isinstance(fps, bool)
+            or not isinstance(fps, (int, float))
+            or not np.isfinite(fps)
+            or fps <= 0
+        ):
+            raise ValueError(f"fps must be a positive finite number, got {fps!r}")
+        fps = float(fps)
         args = SimpleNamespace(
             track_high_thresh=CONFIDENCE,
             track_low_thresh=0.1,
@@ -143,8 +151,8 @@ class TrafficTracker:
             match_thresh=0.8,
             fuse_score=True,
         )
-        self.tracker = BYTETracker(args, frame_rate=max(1, int(fps)))
-        self.counter = LaneCounter(lanes, max_gap=max(10, int(fps)))
+        self.tracker = BYTETracker(args, frame_rate=max(1, round(fps)))
+        self.counter = LaneCounter(lanes, max_gap=max(10, round(fps)))
         for lane in self.counter.lanes:
             font_for_text(f"{lane.name}: 0", 20)
         self.frame_index = 0
@@ -199,13 +207,17 @@ class TrafficTracker:
         # tracks and trajectories
         for row in tracks:
             x1, y1, x2, y2, tid, conf, cls = row[:7]
+            cls_id = int(cls)
+            if cls_id not in CLASS_NAMES:
+                continue
             tid = int(tid)
             color = (60, 240, 135)
             cv2.rectangle(image, (int(x1), int(y1)), (int(x2), int(y2)), color, 2)
-            cv2.putText(image, f"#{tid} {CLASS_ENGLISH.get(int(cls), 'vehicle')} {conf:.2f}",
+            cv2.putText(image, f"#{tid} {CLASS_ENGLISH.get(cls_id, 'vehicle')} {conf:.2f}",
                         (int(x1), max(18, int(y1) - 7)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1)
-            points = np.asarray(self.counter.trajectories[tid], dtype=np.int32)
-            if len(points) > 1:
+            traj = self.counter.trajectories.get(tid, ())
+            if len(traj) > 1:
+                points = np.asarray(traj, dtype=np.int32)
                 cv2.polylines(image, [points], False, color, 2, cv2.LINE_AA)
             if tid in self.counter.counted_meta:
                 movement = self.counter.counted_meta[tid]["movement"]
@@ -213,23 +225,34 @@ class TrafficTracker:
                 arrow_color = self._movement_color(movement)
                 cv2.arrowedLine(image, a, b, arrow_color, 3, cv2.LINE_AA, tipLength=0.35)
 
-        # compact stat panel
-        if self.counter.lanes:
-            panel_labels = []
+        # compact stat panel (local ROI blend with frame-boundary clipping)
+        if self.counter.lanes and h > 0 and w > 0:
             lanes_sorted = list(self.counter.lanes)
             row_h = 26
-            panel_x, panel_y = 18, 18
-            panel_w = 220
-            panel_h = 14 + row_h * len(lanes_sorted)
-            panel = image.copy()
-            cv2.rectangle(panel, (panel_x, panel_y), (panel_x + panel_w, panel_y + panel_h), (8, 18, 35), -1)
-            cv2.rectangle(panel, (panel_x, panel_y), (panel_x + panel_w, panel_y + panel_h), (90, 120, 160), 1)
-            image = cv2.addWeighted(image, 0.75, panel, 0.25, 0)
-            for i, lane in enumerate(lanes_sorted):
-                total = sum(self.counter.counts[lane.name].values())
-                color = self._movement_color(lane.movement)
-                y = panel_y + 22 + i * row_h
-                short = {"上行":"UP","下行":"DOWN","左行":"LEFT","右行":"RIGHT"}[lane.movement]
-                panel_labels.append((f"{lane.name}: {total}", f"{short} {lane.name}: {total}", (panel_x + 12, y), color))
-            image = draw_labels(image, panel_labels)
+            panel_x = min(18, w)
+            panel_y = min(18, h)
+            x2 = min(w, panel_x + 220)
+            y2 = min(h, panel_y + 14 + row_h * len(lanes_sorted))
+            roi = image[panel_y:y2, panel_x:x2]
+            if roi.size > 0:
+                panel_roi = np.full_like(roi, (8, 18, 35))
+                cv2.rectangle(
+                    panel_roi,
+                    (0, 0),
+                    (roi.shape[1] - 1, roi.shape[0] - 1),
+                    (90, 120, 160),
+                    1,
+                )
+                roi[:] = cv2.addWeighted(roi, 0.75, panel_roi, 0.25, 0)
+                panel_labels = []
+                for i, lane in enumerate(lanes_sorted):
+                    y = panel_y + 22 + i * row_h
+                    if y >= y2:
+                        break
+                    total = sum(self.counter.counts[lane.name].values())
+                    color = self._movement_color(lane.movement)
+                    short = {"上行": "UP", "下行": "DOWN", "左行": "LEFT", "右行": "RIGHT"}[lane.movement]
+                    panel_labels.append((f"{lane.name}: {total}", f"{short} {lane.name}: {total}", (panel_x + 12, y), color))
+                if panel_labels:
+                    image = draw_labels(image, panel_labels)
         return image

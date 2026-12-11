@@ -135,3 +135,122 @@ def test_discard_eof_sample_guards_empty_queue():
     app_module.discard_eof_sample(multi_accel)
     assert multi_accel.samples == [12.0, 18.5]
     assert multi_accel.last_ms == 18.5
+
+
+def test_save_ui_runtime_writes_once_when_frame_count_differs_from_nominal(tmp_path):
+    counter = SimpleNamespace(counts={"上行1": {"轿车": 1}}, events=[{"track_id": 1}])
+    pipeline = {
+        "accel": SimpleNamespace(
+            info=lambda: {"device": "cpu"},
+            summary=lambda: {"samples": 299, "mean_ms": 12.0},
+            samples=[12.0] * 299,
+        ),
+        "detector": SimpleNamespace(name="yolov8n.pt"),
+        "tracker": SimpleNamespace(frame_index=299, counter=counter),
+        "info": {"frames": 300},
+        "moi_mode": False,
+        "path": "data/demo_traffic.mp4",
+    }
+    assert app_module.save_ui_runtime(pipeline, root=tmp_path) is True
+    assert (tmp_path / "reports" / "ui_runtime.json").is_file()
+    # Second call on same stopped pipeline must not write duplicate run files
+    assert app_module.save_ui_runtime(pipeline, root=tmp_path) is False
+    assert len(list((tmp_path / "reports" / "ui_runs").glob("*.json"))) == 1
+
+    zero_frame_pipeline = {
+        **pipeline,
+        "runtime_saved": False,
+        "tracker": SimpleNamespace(frame_index=0, counter=counter),
+    }
+    assert app_module.save_ui_runtime(zero_frame_pipeline, root=tmp_path) is False
+
+
+def test_aic21_page_eof_message_and_relative_custom_weights():
+    import importlib.util
+
+    page_path = Path(__file__).resolve().parents[1] / "pages" / "01_AIC21_Auto_Movement.py"
+    spec = importlib.util.spec_from_file_location("aic21_page", page_path)
+    page = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(page)
+
+    msg = page.completion_message(decoded=599, target=600, nominal=3000, eof=True)
+    assert "自然 EOF" in msg and "599" in msg and "3000" in msg
+
+    import pytest
+
+    with pytest.raises(RuntimeError, match="首帧解码失败"):
+        page.completion_message(decoded=0, target=600, nominal=3000, eof=True)
+
+    resolved = page.resolve_custom_weights("weights/bifpn_cbam.pt")
+    assert resolved == (Path(__file__).resolve().parents[1] / "weights" / "bifpn_cbam.pt").resolve()
+
+
+def test_stage9_extract_natural_eof_succeeds_and_zero_frame_raises(monkeypatch, tmp_path):
+    import pytest
+    import run_aic21_stage9 as stage9
+    import core.detector as det_mod
+    import core.hardware_accel as hw_mod
+    import utils.prepare_aic21_dataset as prep_mod
+
+    class FakeCap:
+        def __init__(self, frames_to_yield, nominal=10):
+            self._remaining = frames_to_yield
+            self._nominal = nominal
+
+        def isOpened(self):
+            return True
+
+        def get(self, prop):
+            if prop == cv2.CAP_PROP_FPS:
+                return 10.0
+            if prop == cv2.CAP_PROP_FRAME_COUNT:
+                return float(self._nominal)
+            return 0.0
+
+        def read(self):
+            if self._remaining <= 0:
+                return False, None
+            self._remaining -= 1
+            return True, np.zeros((120, 160, 3), dtype=np.uint8)
+
+        def release(self):
+            pass
+
+    monkeypatch.setattr(
+        hw_mod,
+        "HardwareAccelerator",
+        lambda device, imgsz: SimpleNamespace(
+            synchronize=lambda: None, info=lambda: {"device": "cpu"}
+        ),
+    )
+    monkeypatch.setattr(
+        det_mod,
+        "YOLODetector",
+        lambda acc, weights, warmup=False, lane_tiles=False: SimpleNamespace(
+            name="yolov8n.pt",
+            detect=lambda frame, conf=0.1: np.empty((0, 6), dtype=np.float32),
+        ),
+    )
+    monkeypatch.setattr(prep_mod, "new_bytetrack", lambda fps, h, l: object())
+    monkeypatch.setattr(
+        prep_mod,
+        "update_bytetrack",
+        lambda tracker, dets, frame: np.empty((0, 8), dtype=float),
+    )
+
+    args = SimpleNamespace(device="cpu", imgsz=416, weights=None, seconds=0)
+    video_file = tmp_path / "cam_10.mp4"
+    video_file.write_bytes(b"stub")
+
+    monkeypatch.setattr(stage9.cv2, "VideoCapture", lambda _: FakeCap(8, nominal=10))
+    data = stage9.extract(video_file, args)
+    assert data["metadata"]["processed_frames"] == 8
+    assert data["metadata"]["nominal_frames"] == 10
+    assert data["metadata"]["frame_count_diff"] == -2
+    assert "自然 EOF" in data["metadata"]["decode_state"]
+
+    monkeypatch.setattr(stage9.cv2, "VideoCapture", lambda _: FakeCap(0, nominal=10))
+    with pytest.raises(RuntimeError, match="No decoded frames"):
+        stage9.extract(video_file, args)
+
+

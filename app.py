@@ -64,6 +64,42 @@ def discard_eof_sample(accel):
     accel.last_ms = accel.samples[-1] if accel.samples else 0.0
 
 
+def save_ui_runtime(pipeline, root=ROOT):
+    """仅在运行结束（自然 EOF 或手动停止）且已处理 frame_index > 0 时单次落盘。"""
+    if not pipeline or pipeline.get("runtime_saved"):
+        return False
+    tracker = pipeline.get("tracker")
+    if tracker is None or tracker.frame_index <= 0:
+        return False
+    counter = tracker.counter
+    is_moi = bool(pipeline.get("moi_mode"))
+    runtime = {
+        "hardware": pipeline["accel"].info(),
+        "model": pipeline["detector"].name,
+        "video": str(pipeline["path"]),
+        "processed_frames": tracker.frame_index,
+        "nominal_frames": pipeline["info"]["frames"],
+        "latency": pipeline["accel"].summary(),
+        "frame_latencies_ms": list(pipeline["accel"].samples),
+        "counts": counter.counts,
+        "total": len(counter.events),
+        "count_mode": "moi" if is_moi else "lane_or_tracking",
+        "events": counter.events,
+        "moi_diagnostics": counter.status() if is_moi else None,
+        "supplemental_upward": counter.supplemental_report() if is_moi else None,
+        "latency_scope": "decode + preprocess + detection + tracking + counting; draw measured separately",
+        "refresh_interval_seconds": UI_REFRESH_SECONDS,
+        "frames_per_fragment": UI_FRAMES_PER_REFRESH,
+    }
+    folder = root / Path("reports", "ui_runs")
+    folder.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(portable_data(runtime), ensure_ascii=False, indent=2)
+    (folder / f"{time.time_ns()}.json").write_text(payload, encoding="utf-8")
+    (root / Path("reports", "ui_runtime.json")).write_text(payload, encoding="utf-8")
+    pipeline["runtime_saved"] = True
+    return True
+
+
 def main():
     """启动 Streamlit 大屏；导入模块时不执行页面或模型初始化。"""
     st.set_page_config(page_title="车水马龙 · 智能交通", page_icon="🚦", layout="wide")
@@ -86,10 +122,11 @@ def main():
 
     evaluation_path = ROOT / Path("reports", "full_evaluation.json")
     evaluation = read_json(evaluation_path) if evaluation_path.exists() else None
-    if evaluation:
-        passed = sum(m["acceptance"] == "实测达标" for m in evaluation["models"])
+    evaluation_models = evaluation.get("models") if isinstance(evaluation, dict) else None
+    if evaluation and evaluation_models:
+        passed = sum(m["acceptance"] == "实测达标" for m in evaluation_models)
         with st.expander(
-            f"历史合成场景评测 · {passed}/{len(evaluation['models'])} 模型达标",
+            f"历史合成场景评测 · {passed}/{len(evaluation_models)} 模型达标",
             expanded=True,
         ):
             textured_evaluation = (
@@ -100,19 +137,19 @@ def main():
                 if textured_evaluation
                 else "几何合成测试视频"
             )
-            selected_epoch = evaluation["training"].get("best_epoch")
+            selected_epoch = evaluation.get("training", {}).get("best_epoch")
             selection_note = (
                 f"（验证集选用第 {selected_epoch} 轮）" if selected_epoch else ""
             )
             evaluated_at = evaluation["generated_at"].split(".")[0].replace("T", " ")
             st.caption(
-                f"{dataset_label} · 全部 {evaluation['models'][0]['processed_frames']} 帧 · 训练 {evaluation['training']['epochs']} Epoch{selection_note} · {evaluated_at}"
+                f"{dataset_label} · 全部 {evaluation_models[0]['processed_frames']} 帧 · 训练 {evaluation.get('training', {}).get('epochs', 0)} Epoch{selection_note} · {evaluated_at}"
             )
             result_rows = [
                 "| 模型 | Precision | mAP50 | 计数误差 | 推理最大 |",
                 "|---|---:|---:|---:|---:|",
             ]
-            for m in evaluation["models"]:
+            for m in evaluation_models:
                 short_name = "BiFPN+CBAM" if "BiFPN" in m["model"] else "YOLOv8n"
                 result_rows.append(
                     f"| {short_name} | {m['precision_pct']:.2f}% | {m['map50_pct']:.2f}% | {m['count_error_pct']:.2f}% | {m['inference_max_ms']:.1f}ms |"
@@ -121,13 +158,15 @@ def main():
             st.caption(
                 "使用真实 YOLO 权重 + ByteTrack 计算。数值仅反映合成场景；不等同于真实道路精度。未达标项保留原始结果。"
             )
-            st.download_button(
-                "下载完整闭环评测 CSV",
-                (ROOT / Path("reports", "full_evaluation.csv")).read_bytes(),
-                "full_evaluation.csv",
-                "text/csv",
-                on_click="ignore",
-            )
+            evaluation_csv_path = ROOT / Path("reports", "full_evaluation.csv")
+            if evaluation_csv_path.is_file():
+                st.download_button(
+                    "下载完整闭环评测 CSV",
+                    evaluation_csv_path.read_bytes(),
+                    "full_evaluation.csv",
+                    "text/csv",
+                    on_click="ignore",
+                )
 
     ss = st.session_state
     for key, default in {
@@ -251,7 +290,7 @@ def main():
         )
         default_weights = (
             evaluation["training"]["weights"]
-            if evaluation and evaluation["training"]["epochs"]
+            if isinstance(evaluation, dict) and evaluation.get("training", {}).get("epochs")
             else str(CUSTOM_WEIGHTS)
         )
         custom_weights = (
@@ -334,9 +373,12 @@ def main():
         )
         if stop:
             ss.running = False
+            save_ui_runtime(ss.pipeline)
             ss.message = "已暂停；保留计数与跟踪状态"
             st.rerun()
         if resume:
+            if ss.pipeline:
+                ss.pipeline["runtime_saved"] = False
             ss.running = True
             ss.message = "运行中"
             st.rerun()
@@ -490,35 +532,7 @@ def main():
                     # EOF is not a processed video frame and must not appear as a
                     # spuriously fast sample on the final dashboard.
                     discard_eof_sample(pipeline["accel"])
-                    if len(pipeline["accel"].samples) == pipeline["info"]["frames"]:
-                        runtime = {
-                            "hardware": pipeline["accel"].info(),
-                            "model": pipeline["detector"].name,
-                            "video": str(pipeline["path"]),
-                            "processed_frames": pipeline["tracker"].frame_index,
-                            "latency": pipeline["accel"].summary(),
-                            "frame_latencies_ms": list(pipeline["accel"].samples),
-                            "counts": pipeline["tracker"].counter.counts,
-                            "total": len(pipeline["tracker"].counter.events),
-                            "count_mode": "moi" if pipeline.get("moi_mode") else "lane_or_tracking",
-                            "events": pipeline["tracker"].counter.events,
-                            "moi_diagnostics": pipeline["tracker"].counter.status() if pipeline.get("moi_mode") else None,
-                            "supplemental_upward": pipeline["tracker"].counter.supplemental_report() if pipeline.get("moi_mode") else None,
-                            "latency_scope": "decode + preprocess + detection + tracking + counting; draw measured separately",
-                            "refresh_interval_seconds": UI_REFRESH_SECONDS,
-                            "frames_per_fragment": UI_FRAMES_PER_REFRESH,
-                        }
-                        folder = ROOT / Path("reports", "ui_runs")
-                        folder.mkdir(parents=True, exist_ok=True)
-                        payload = json.dumps(
-                            portable_data(runtime), ensure_ascii=False, indent=2
-                        )
-                        (folder / f"{time.time_ns()}.json").write_text(
-                            payload, encoding="utf-8"
-                        )
-                        (ROOT / Path("reports", "ui_runtime.json")).write_text(
-                            payload, encoding="utf-8"
-                        )
+                    save_ui_runtime(pipeline)
                     release_pipeline()
                     ss.message = "视频已结束"
                     st.rerun()
@@ -756,7 +770,7 @@ def main():
         ss.ui_ms = (time.perf_counter() - render_start) * 1000
         st.caption(
             "系统为研究原型。完整评测结论见顶部实测表；合成场景成绩不代表真实道路精度。"
-            if evaluation
+            if evaluation and evaluation_models
             else "系统为研究原型；请运行完整评测脚本生成带真值的指标报告。"
         )
 

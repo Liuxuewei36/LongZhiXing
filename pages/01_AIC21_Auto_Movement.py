@@ -12,6 +12,7 @@ from core.verified_moi import load_topology, draw_topology
 from run_aic21_stage9 import keyframes
 from core.detector import YOLODetector
 from core.hardware_accel import HardwareAccelerator,processing_frame
+from utils.paths import project_path
 from utils.prepare_aic21_dataset import new_bytetrack,update_bytetrack
 
 CN={'left':'左转','straight':'直行','right':'右转'}
@@ -29,9 +30,23 @@ def release(s):
     if cap is not None:cap.release();s['capture']=None
     s['running']=False
 
+def resolve_custom_weights(custom):
+    raw=(custom or '').strip().strip('"').strip("'")
+    return project_path(raw) if raw else None
+
+def completion_message(decoded,target,nominal=None,eof=False):
+    if decoded<=0:raise RuntimeError('视频首帧解码失败')
+    nominal=target if nominal is None else nominal
+    if eof and decoded<target:
+        return f'视频处理完成（自然 EOF：实际解码 {decoded} 帧，目标 {target} 帧 / 标称 {nominal} 帧，差 {decoded-nominal:+d} 帧）'
+    if decoded!=nominal:
+        return f'视频处理完成（实际解码 {decoded} 帧，标称 {nominal} 帧，差 {decoded-nominal:+d} 帧）'
+    return '视频处理完成'
+
 def report(s):
-    c=s.get('counter');times=s.get('times',[])
-    return dict(scope='Stage 10.6 causal known-camera MOI; zone transitions and constrained ROI fallback; includes separate auxiliary passages when configured; predicted counts, not GT or official score; no physical lane IDs; delayed lost-track resolution, no EOF flush',video=s.get('video'),recognition=s.get('recognition'),match_policy=s.get('policy'),model=s.get('model'),hardware=s.get('hardware'),fps_source=s.get('fps'),target_frames=s.get('target'),state=s.get('message'),latency_scope='decode + preprocess + detection + ByteTrack + online counting + device synchronization; drawing/UI excluded',latency=dict(samples=len(times),mean_ms=float(np.mean(times)) if times else None,p95_ms=float(np.percentile(times,95)) if times else None,max_ms=max(times) if times else None,over_100ms=sum(x>100 for x in times)),**(c.diagnostics() if c else {}))
+    c=s.get('counter');times=s.get('times',[]);nominal=s.get('nominal_frames')
+    decoded=c.frames if c else 0
+    return dict(scope='Stage 10.6 causal known-camera MOI; zone transitions and constrained ROI fallback; includes separate auxiliary passages when configured; predicted counts, not GT or official score; no physical lane IDs; delayed lost-track resolution, no EOF flush',video=s.get('video'),recognition=s.get('recognition'),match_policy=s.get('policy'),model=s.get('model'),hardware=s.get('hardware'),fps_source=s.get('fps'),nominal_frames=nominal,target_frames=s.get('target'),decoded_frames=decoded,frame_count_diff=(decoded-nominal) if (c and nominal is not None) else None,state=s.get('message'),latency_scope='decode + preprocess + detection + ByteTrack + online counting + device synchronization; drawing/UI excluded',latency=dict(samples=len(times),mean_ms=float(np.mean(times)) if times else None,p95_ms=float(np.percentile(times,95)) if times else None,max_ms=max(times) if times else None,over_100ms=sum(x>100 for x in times)),**(c.diagnostics() if c else {}))
 
 def export(s):
     c=s.get('counter');folder=ROOT/'reports'/'aic21_stage10_6_ui'/s['run_id'];folder.mkdir(parents=True,exist_ok=True)
@@ -59,7 +74,8 @@ def initialize(path,device,imgsz,policy,seconds,weights):
         if not cap.isOpened() or not math.isfinite(fps) or fps<=0 or n<=0:raise RuntimeError('无法读取视频信息')
         target=min(n,round(seconds*fps)) if seconds else n
         if target<1:raise ValueError('处理时长过短')
-        acc=HardwareAccelerator(device,imgsz);det=YOLODetector(acc,weights,warmup=False,lane_tiles=False)
+        resolved_weights=project_path(weights) if weights else None
+        acc=HardwareAccelerator(device,imgsz);det=YOLODetector(acc,resolved_weights,warmup=False,lane_tiles=False)
         tr=new_bytetrack(fps,.25,.10)
         grace=max(31,math.ceil(.5*fps),int(getattr(tr,'max_time_lost',30))+1)
         topology=load_topology(ROOT/'configs/aic21_verified_topology.json',r,routes) if policy in ('verified','turn_gate','zone_transition') else None
@@ -68,7 +84,7 @@ def initialize(path,device,imgsz,policy,seconds,weights):
         warm=processing_frame(frames[0],max_width=1920)
         for _ in range(5):det.detect(warm,conf=.10)
         acc.synchronize()
-        s.update(running=True,counter=counter,acc=acc,detector=det,tracker=tr,model=det.name,hardware=acc.info(),fps=fps,target=target,size=(w,h),message='运行中',last_image=s['preview'])
+        s.update(running=True,counter=counter,acc=acc,detector=det,tracker=tr,model=det.name,hardware=acc.info(),fps=fps,nominal_frames=n,target=target,size=(w,h),message='运行中',last_image=s['preview'])
         return s
     except Exception as exc:
         release(s);s['message']=f'启动失败：{exc}';return s
@@ -116,9 +132,10 @@ def main():
             except Exception as exc:
                 st.error(f'上传保存失败：{exc}');return
         if path is None or not path.is_file():st.error('视频不存在，请检查路径。');return
-        if custom and ('UNTRAINED' in custom.upper() or not Path(custom).is_file()):st.error('请输入实际存在的已训练权重路径。');return
+        custom_path=resolve_custom_weights(custom)
+        if custom_path is not None and ('UNTRAINED' in custom_path.name.upper() or not custom_path.is_file()):st.error('请输入实际存在的已训练权重路径。');return
         with st.spinner('场景识别与模型预热'):
-            st.session_state[STATE]=initialize(path,device,imgsz,policy,seconds,custom or None)
+            st.session_state[STATE]=initialize(path,device,imgsz,policy,seconds,custom_path)
         st.rerun()
     if pause:s['running']=False;s['message']='已暂停';st.rerun()
     if resume:s['running']=True;s['message']='运行中';st.rerun()
@@ -129,13 +146,15 @@ def main():
     def monitor():
         c=s.get('counter')
         if s.get('running') and c is not None:
-            last=None
+            last=None;eof=False
             try:
                 for _ in range(3):
                     if c.frames>=s['target']:break
                     acc=s['acc'];acc.synchronize();t=time.perf_counter()
                     ok,raw=s['capture'].read()
-                    if not ok:raise RuntimeError('视频提前结束，未完成目标帧数')
+                    if not ok:
+                        if c.frames==0:raise RuntimeError('视频首帧解码失败')
+                        eof=True;break
                     if raw.shape[:2][::-1]!=s['size']:raise RuntimeError('视频几何发生变化')
                     frame=processing_frame(raw,max_width=1920)
                     tracks=update_bytetrack(s['tracker'],s['detector'].detect(frame,conf=.10),frame)
@@ -143,8 +162,9 @@ def main():
                     last=frame
                 if last is not None:
                     t=time.perf_counter();s['last_raw']=last;s['last_image']=c.annotate(last,show_routes);s['draw_ms']=(time.perf_counter()-t)*1000
-                if c.frames>=s['target']:
-                    c.finish();release(s);s['message']='视频处理完成';export(s);st.rerun()
+                if eof or c.frames>=s['target']:
+                    s['message']=completion_message(c.frames,s['target'],s.get('nominal_frames'),eof=eof)
+                    c.finish();release(s);export(s);st.rerun()
             except Exception as exc:
                 release(s);s['message']=f'处理失败（结果不完整）：{exc}';st.rerun()
         r=s.get('recognition',{})

@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from functools import lru_cache
 import os
 import platform
+import re
 from time import perf_counter
 import warnings
 import cv2
@@ -22,20 +23,23 @@ def mps_available():
 
 def select_device(requested="auto"):
     """自动模式依次选择 CUDA、MPS、CPU；显式请求不可用设备时明确报错。"""
+    if not isinstance(requested, str):
+        raise ValueError(f"Unsupported device: {requested}")
+    requested = requested.strip().lower()
     if requested == "auto":
         return (
             "cuda:0"
             if torch.cuda.is_available()
             else ("mps" if mps_available() else "cpu")
         )
-    if requested == "cuda":
-        requested = "cuda:0"
-    if requested.startswith("cuda"):
+    cuda_match = re.fullmatch(r"cuda(?::(\d+))?", requested)
+    if cuda_match:
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA unavailable; use device=auto or cpu")
-        index = int(requested.partition(":")[2] or 0)
+        index = int(cuda_match.group(1) or 0)
         if not 0 <= index < torch.cuda.device_count():
             raise ValueError("CUDA device index is outside the available device range")
+        requested = f"cuda:{index}"
     elif requested == "mps":
         if not mps_available():
             raise RuntimeError("MPS unavailable; use device=auto or cpu")
@@ -105,6 +109,13 @@ class HardwareAccelerator:
 
     def __init__(self, device="auto", imgsz=416):
         """检测本地设备，探测 FP16 支持，并限制 CPU 推理线程数。"""
+        if (
+            isinstance(imgsz, bool)
+            or not isinstance(imgsz, (int, float))
+            or not np.isfinite(imgsz)
+            or imgsz <= 0
+        ):
+            raise ValueError(f"imgsz must be a positive finite number, got {imgsz!r}")
         device = select_device(device)
         threads = max(1, min(4, os.cpu_count() or 1))
         torch.set_num_threads(threads)
@@ -130,9 +141,9 @@ class HardwareAccelerator:
 
     def synchronize(self):
         """等待当前 GPU 上已提交的运算完成；CPU 无需额外同步。"""
-        if self.config.device.startswith("cuda"):
+        if self.config.device.startswith("cuda") and torch.cuda.is_available():
             torch.cuda.synchronize(self.config.device)
-        elif self.config.device == "mps":
+        elif self.config.device == "mps" and mps_available():
             torch.mps.synchronize()
 
     def predict_kwargs(self):
