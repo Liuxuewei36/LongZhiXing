@@ -65,7 +65,7 @@ def load_lanes(path=None):
 
 class LaneCounter:
     def __init__(self, lanes=None, hysteresis_px=3.0, max_gap=30):
-        self.lanes = lanes or load_lanes()
+        self.lanes = load_lanes() if lanes is None else list(lanes)
         self.hysteresis = hysteresis_px
         self.max_gap = max_gap
         self.counts = {lane.name: {name: 0 for name in CLASS_NAMES.values()} for lane in self.lanes}
@@ -182,18 +182,19 @@ class TrafficTracker:
     def annotate(self, frame, tracks):
         image = frame.copy()
         h, w = image.shape[:2]
-        overlay = image.copy()
-        for lane in self.counter.lanes:
-            color = self._movement_color(lane.movement)
-            polygon = (np.asarray(lane.polygon) * [w, h]).astype(np.int32)
-            cv2.fillPoly(overlay, [polygon], color)
-        image = cv2.addWeighted(image, 0.95, overlay, 0.05, 0)
+        if self.counter.lanes:
+            overlay = image.copy()
+            for lane in self.counter.lanes:
+                color = self._movement_color(lane.movement)
+                polygon = (np.asarray(lane.polygon) * [w, h]).astype(np.int32)
+                cv2.fillPoly(overlay, [polygon], color)
+            image = cv2.addWeighted(image, 0.95, overlay, 0.05, 0)
 
-        # draw lane lines only (counts go to compact side panel to avoid overlap)
-        for lane in self.counter.lanes:
-            color = self._movement_color(lane.movement)
-            a, b = (np.asarray(lane.line) * [w, h]).astype(int)
-            cv2.line(image, tuple(a), tuple(b), color, 3, cv2.LINE_AA)
+            # draw lane lines only (counts go to compact side panel to avoid overlap)
+            for lane in self.counter.lanes:
+                color = self._movement_color(lane.movement)
+                a, b = (np.asarray(lane.line) * [w, h]).astype(int)
+                cv2.line(image, tuple(a), tuple(b), color, 3, cv2.LINE_AA)
 
         # tracks and trajectories
         for row in tracks:
@@ -213,21 +214,22 @@ class TrafficTracker:
                 cv2.arrowedLine(image, a, b, arrow_color, 3, cv2.LINE_AA, tipLength=0.35)
 
         # compact stat panel
-        panel_labels = []
-        lanes_sorted = list(self.counter.lanes)
-        row_h = 26
-        panel_x, panel_y = 18, 18
-        panel_w = 220
-        panel_h = 14 + row_h * len(lanes_sorted)
-        panel = image.copy()
-        cv2.rectangle(panel, (panel_x, panel_y), (panel_x + panel_w, panel_y + panel_h), (8, 18, 35), -1)
-        cv2.rectangle(panel, (panel_x, panel_y), (panel_x + panel_w, panel_y + panel_h), (90, 120, 160), 1)
-        image = cv2.addWeighted(image, 0.75, panel, 0.25, 0)
-        for i, lane in enumerate(lanes_sorted):
-            total = sum(self.counter.counts[lane.name].values())
-            color = self._movement_color(lane.movement)
-            y = panel_y + 22 + i * row_h
-            short = {"上行":"UP","下行":"DOWN","左行":"LEFT","右行":"RIGHT"}[lane.movement]
-            panel_labels.append((f"{lane.name}: {total}", f"{short} {lane.name}: {total}", (panel_x + 12, y), color))
-        image = draw_labels(image, panel_labels)
+        if self.counter.lanes:
+            panel_labels = []
+            lanes_sorted = list(self.counter.lanes)
+            row_h = 26
+            panel_x, panel_y = 18, 18
+            panel_w = 220
+            panel_h = 14 + row_h * len(lanes_sorted)
+            panel = image.copy()
+            cv2.rectangle(panel, (panel_x, panel_y), (panel_x + panel_w, panel_y + panel_h), (8, 18, 35), -1)
+            cv2.rectangle(panel, (panel_x, panel_y), (panel_x + panel_w, panel_y + panel_h), (90, 120, 160), 1)
+            image = cv2.addWeighted(image, 0.75, panel, 0.25, 0)
+            for i, lane in enumerate(lanes_sorted):
+                total = sum(self.counter.counts[lane.name].values())
+                color = self._movement_color(lane.movement)
+                y = panel_y + 22 + i * row_h
+                short = {"上行":"UP","下行":"DOWN","左行":"LEFT","右行":"RIGHT"}[lane.movement]
+                panel_labels.append((f"{lane.name}: {total}", f"{short} {lane.name}: {total}", (panel_x + 12, y), color))
+            image = draw_labels(image, panel_labels)
         return image

@@ -1,4 +1,7 @@
-﻿altair==6.3.0
+﻿# Cross-platform default dependencies (CPU / macOS MPS / GitHub Actions CI).
+# For NVIDIA CUDA GPUs, install PyTorch wheels matching your local CUDA version, e.g.:
+#   pip install --index-url https://download.pytorch.org/whl/cu128 torch==2.8.0 torchvision==0.23.0
+altair==6.3.0
 anyio==4.16.0
 attrs==26.1.0
 certifi==2026.10.23
@@ -32,7 +35,7 @@ numpy==1.26.4
 onnx==1.23.2
 onnxruntime==1.31.1
 opencv-python==4.11.0.86
-packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_1785888127/work
+packaging>=24.0
 pandas==2.3.3
 pillow==12.3.0
 plotly==6.9.0
@@ -59,8 +62,8 @@ starlette==1.10.0
 streamlit==1.67.0
 sympy==1.14.0
 threadpoolctl==3.8.0
-torch==2.8.0+cu128
-torchvision==0.23.0+cu128
+torch==2.8.0
+torchvision==0.23.0
 typing_extensions==4.16.0
 tzdata==2026.6
 ultralytics==8.3.221

@@ -18,6 +18,52 @@ from core.movement_tracker import MovementCounter, MovementTracker, load_moi_con
 from utils.prepare_demo_data import prepare, video_info
 
 
+def build_events_dataframe(events, is_moi=False):
+    """组装越线/MOI 事件导出表，兼容非 MOI 的 movement 与 MOI 的 direction 字段。"""
+    event_columns = [
+        "frame",
+        "timestamp_s",
+        "track_id",
+        "lane",
+        "direction",
+        "vehicle",
+        "confidence",
+    ]
+    if is_moi:
+        event_columns += [
+            "frame_id",
+            "movement_id",
+            "official_movement",
+            "vehicle_class_id",
+            "exit_kind",
+            "exit_edge",
+            "last_seen_frame",
+            "confirmed_frame",
+        ]
+    rows = []
+    for event in events:
+        row = dict(event)
+        if not row.get("direction") and row.get("movement") is not None:
+            row["direction"] = row["movement"]
+        rows.append(row)
+    return pd.DataFrame(rows, columns=event_columns)
+
+
+def can_resume_pipeline(running, pipeline, message):
+    """仅当管线处于暂停态、未结束且视频 capture 仍打开时启用继续按钮。"""
+    if running or not pipeline or message == "视频已结束":
+        return False
+    capture = pipeline.get("capture") if isinstance(pipeline, dict) else None
+    return bool(capture is not None and capture.isOpened())
+
+
+def discard_eof_sample(accel):
+    """移除 EOF 读取产生的无效耗时样本，并防御空队列。"""
+    if accel.samples:
+        accel.samples.pop()
+    accel.last_ms = accel.samples[-1] if accel.samples else 0.0
+
+
 def main():
     """启动 Streamlit 大屏；导入模块时不执行页面或模型初始化。"""
     st.set_page_config(page_title="车水马龙 · 智能交通", page_icon="🚦", layout="wide")
@@ -283,7 +329,7 @@ def main():
         stop = st.button("■ 暂停处理", disabled=not ss.running, width="stretch")
         resume = st.button(
             "▷ 继续",
-            disabled=ss.running or not ss.pipeline or ss.message == "视频已结束",
+            disabled=not can_resume_pipeline(ss.running, ss.pipeline, ss.message),
             width="stretch",
         )
         if stop:
@@ -406,6 +452,7 @@ def main():
                 # Run detection/tracking on every source frame, but draw only the
                 # final frame of this UI refresh batch. The UI displays only one
                 # frame per refresh, so annotating every intermediate frame wastes CPU.
+                ok = True
                 last_raw_frame = None
                 last_tracks = None
                 for _ in range(UI_FRAMES_PER_REFRESH):
@@ -442,12 +489,7 @@ def main():
                 if not ok:
                     # EOF is not a processed video frame and must not appear as a
                     # spuriously fast sample on the final dashboard.
-                    pipeline["accel"].samples.pop()
-                    pipeline["accel"].last_ms = (
-                        pipeline["accel"].samples[-1]
-                        if pipeline["accel"].samples
-                        else 0.0
-                    )
+                    discard_eof_sample(pipeline["accel"])
                     if len(pipeline["accel"].samples) == pipeline["info"]["frames"]:
                         runtime = {
                             "hardware": pipeline["accel"].info(),
@@ -665,10 +707,9 @@ def main():
                     "text/csv",
                     on_click="ignore",
                 )
-                event_columns = ["frame", "timestamp_s", "track_id", "lane", "direction", "vehicle", "confidence"]
-                if is_moi:
-                    event_columns += ["frame_id", "movement_id", "official_movement", "vehicle_class_id", "exit_kind", "exit_edge", "last_seen_frame", "confirmed_frame"]
-                events = pd.DataFrame(pipeline["tracker"].counter.events, columns=event_columns)
+                events = build_events_dataframe(
+                    pipeline["tracker"].counter.events, is_moi=is_moi
+                )
                 b.download_button(
                     "下载 MOI 通行事件 CSV" if is_moi else "下载越线事件 CSV",
                     events.to_csv(index=False).encode("utf-8-sig"),

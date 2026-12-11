@@ -79,3 +79,33 @@ def test_reset_starts_fresh_counts():
     tracker = TrafficTracker()
     assert len(tracker.counter.events) == 0
     assert sum(sum(x.values()) for x in tracker.counter.counts.values()) == 0
+
+
+def test_empty_lanes_disables_default_lane_loading_and_counting():
+    counter = LaneCounter(lanes=[])
+    assert counter.lanes == []
+    assert counter.counts == {}
+    assert counter.rows() == []
+    counter.update(track(200, 600), 0, (1000, 1000))
+    counter.update(track(200, 400), 1, (1000, 1000))
+    assert counter.events == []
+    assert counter.counts == {}
+    assert 1 in counter.states
+    assert len(counter.trajectories[1]) == 2
+
+
+def test_tracker_empty_lanes_skips_panel_and_overlay():
+    tracker = TrafficTracker(fps=25, lanes=[])
+    assert tracker.counter.lanes == []
+    frame = np.full((360, 640, 3), 42, dtype=np.uint8)
+
+    tracks = tracker.update([], frame)
+    annotated_empty = tracker.annotate(frame, tracks)
+    assert np.array_equal(annotated_empty, frame)
+
+    det = [[300, 200, 360, 280, 0.95, 2]]
+    tracks = tracker.update(det, frame)
+    annotated = tracker.annotate(frame, tracks)
+    assert tracker.counter.events == []
+    assert tracker.counter.counts == {}
+    assert np.all(annotated[18:140, 18:240] == 42)
