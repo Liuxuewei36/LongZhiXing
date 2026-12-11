@@ -14,6 +14,17 @@ from core.zone_transition import ZoneTransition
 FIELDS = ['frame_index','x1','y1','x2','y2','confidence','coco_class_id','anchor_x','anchor_y']
 
 
+def _normalize_tracks(tracks):
+    if tracks is None:
+        return np.empty((0, 7), dtype=float)
+    arr = np.asarray(tracks, dtype=float)
+    if arr.size == 0:
+        return np.empty((0, 7), dtype=float)
+    if arr.ndim != 2 or arr.shape[1] < 7:
+        raise ValueError(f'Expected 2D tracks array with >=7 columns, got shape {arr.shape}')
+    return arr
+
+
 class OnlineSceneCounter:
     def __init__(self, roi, routes, width, height, fps, policy='strict', lost_grace=30, topology=None):
         self.roi, self.routes = np.asarray(roi,np.float32), routes
@@ -40,11 +51,16 @@ class OnlineSceneCounter:
         # On EOF there is not enough evidence that a missing track will never return.
         # Only explicitly observed exits have already been counted. Do not flush inferred exits.
         if zone_result is not None:
-            result=dict(zone_result,track_id=tid,first_frame=samples[0][0],last_frame=samples[-1][0],event_frame=int(frame),event_seconds=round(frame/self.fps,3))
+            valid_count=(zone_result.get('status')=='counted' and zone_result.get('movement') in CLASSES)
+            result=dict(zone_result,track_id=tid,first_frame=samples[0][0],last_frame=samples[-1][0])
+            if not valid_count and result.get('status')=='counted':
+                result['status']='other_movement'
             result['zone_status']='zone_transition_confirmed'
-            result.setdefault('event_scope','official_moi')
-            self.events.append(result.copy());self.counts[result['movement']][result['vehicle_class']]+=1
-            self.post_zone_paths[tid]=deque(maxlen=96)
+            if valid_count:
+                result.update(event_frame=int(frame),event_seconds=round(frame/self.fps,3))
+                result.setdefault('event_scope','official_moi')
+                self.events.append(result.copy());self.counts[result['movement']][result['vehicle_class']]+=1
+                self.post_zone_paths[tid]=deque(maxlen=96)
         elif eof:
             result=dict(track_id=tid,first_frame=samples[0][0],last_frame=samples[-1][0],status='right_censored_at_end' if state['inside_seen'] else 'never_in_roi')
             if self.aux_engine is not None and state.get('aux_zone',{}).get('zone_sequence'):
@@ -74,13 +90,15 @@ class OnlineSceneCounter:
                 # Retain the track, and retry only after further observations.
                 state['last_review']=result;state['last_review_frame']=frame
                 return
-            if result['status']=='counted':
+            if result['status']=='counted' and result.get('movement') in CLASSES:
                 result.update(event_frame=int(frame),event_seconds=round(frame/self.fps,3),event_scope='official_moi')
                 self.events.append(result.copy());self.counts[result['movement']][result['vehicle_class']]+=1
+            elif result['status']=='counted':
+                result['status']='other_movement'
         else:
             rows, events, _=count_tracks(data,self.roi,self.routes,policy=self.policy)
             result=rows[0]
-            if events:
+            if events and result.get('status')=='counted' and result.get('movement') in CLASSES:
                 result=dict(result)
                 result['estimated_event_frame']=int(result['event_frame'])
                 result['event_frame']=int(frame) # actual online confirmation time, never backdate
@@ -109,7 +127,7 @@ class OnlineSceneCounter:
     def update(self, tracks, frame_shape):
         if self.finished:raise RuntimeError('Counter already finalized')
         h,w=frame_shape[:2]; frame=self.frames; seen=set(); self.visible=[]
-        for row in np.asarray(tracks,dtype=float).reshape(-1,8):
+        for row in _normalize_tracks(tracks):
             x1,y1,x2,y2,ident,conf,cls=row[:7]
             if not np.isfinite(row[:7]).all() or int(cls) not in (2,5,7):continue
             tid=int(ident)
@@ -208,7 +226,7 @@ class OnlineSceneCounter:
         h,w=im.shape[:2];d=np.array([w,h])
         for tid,box,conf,cls in self.visible:
             a,b=np.rint(box.reshape(2,2)*d).astype(int)
-            r=self.results.get(tid,{}); confirmed=r.get('status')=='counted';col=COLORS[r['movement']] if confirmed else (225,225,225)
+            r=self.results.get(tid,{}); confirmed=r.get('status')=='counted' and r.get('movement') in COLORS;col=COLORS[r['movement']] if confirmed else (225,225,225)
             cv2.rectangle(im,tuple(a),tuple(b),col,2)
             tag=f'#{tid}'+(f" {r['movement'].upper()} "+(f"AUX{r['moi_id']}" if r.get('event_scope')=='auxiliary' else f"M{r['moi_id']}") if confirmed else (' ?' if tid not in self.results else ' UNCOUNTED'))
             if self.zone_engine is not None and not confirmed and tid in self.pending:

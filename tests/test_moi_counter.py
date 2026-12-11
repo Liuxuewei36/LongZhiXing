@@ -83,5 +83,33 @@ class TestMOICounter(unittest.TestCase):
     def test_two_wheel_excluded(self):
         self.drive([(.38,.34),(.36,.46),(.34,.55),(.32,.62),(.30,.96),(.29,1.10)],cls=3)
         self.assertEqual(len(self.c.events),0)
+    def test_unconfirmed_observed_roi_exit_does_not_prematurely_finish_track(self):
+        # Cross stop gate into prior=2, wait inside ROI near bottom edge, then
+        # step just outside ROI with dy=0.011 (<=0.012) so _exit_edge(s) is None.
+        self.drive([(.38,.34),(.36,.46),(.34,.55),(.32,.62),(.31,.85)])
+        for _ in range(7):
+            self.step((.30,1.057))
+        self.step((.30,1.068))
+        self.assertEqual(len(self.c.events),0)
+        self.assertFalse(self.c.states[1]['finished'])
+        # Resuming downward motion confirms observed_roi_exit once without double counting.
+        self.drive([(.30,1.09),(.29,1.12)])
+        self.assertEqual(self.c.counts['下行直行']['Car'],1)
+        self.assertEqual(len(self.c.events),1)
+        # Also verify natural disappearance fallback via inferred_border_exit and cleanup.
+        for p in [(.38,.34),(.36,.46),(.34,.55),(.32,.62),(.30,1.057)]:
+            self.step(p,tid=2)
+        for _ in range(7):
+            self.step((.30,1.057),tid=2)
+        self.step((.30,1.068),tid=2)  # unconfirmed observed_roi_exit (dy=0.011)
+        self.assertFalse(self.c.states[2]['finished'])
+        for y in (.97,.98,.99,1.00,1.01,1.03,1.05):
+            self.step((.30,y),tid=2)  # inside ROI near border with dy>0.012, then leaves FOV
+        for _ in range(25):
+            self.step()
+        self.assertEqual(self.c.counts['下行直行']['Car'],2)
+        self.assertEqual(self.c.events[-1]['exit_kind'],'inferred_border_exit')
+        self.assertNotIn(1,self.c.states)
+        self.assertNotIn(2,self.c.states)
 
 if __name__=='__main__':unittest.main()

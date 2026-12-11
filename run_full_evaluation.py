@@ -28,7 +28,11 @@ from core.evaluation import DetectionMetrics
 from core.hardware_accel import HardwareAccelerator, processing_frame, mps_available
 from core.lane_tracker import TrafficTracker, CLASS_NAMES
 from core.training import TrafficTransferTrainer
-from models.custom_modules import build_custom_model, model_complexity
+from models.custom_modules import (
+    build_custom_model,
+    model_complexity,
+    register_custom_modules,
+)
 from utils.prepare_demo_data import build_real_patch_library, generate_textured_traffic
 from configs import (
     CUSTOM_WEIGHTS,
@@ -134,6 +138,7 @@ def prepare_evaluation_data(folder):
         or source_ids["train"] & source_ids["test"]
         or source_ids["val"] & source_ids["test"]
     )
+    register_custom_modules()
     names = YOLO(str(baseline_weights())).names
     dataset = {
         "path": ".",
@@ -285,6 +290,7 @@ def evaluate_model(
 ):
     """逐帧执行检测、跟踪、计数与同步计时，不跳过失败或慢帧。"""
     print(f"Evaluating {name}: {status}", flush=True)
+    register_custom_modules()
     accel = HardwareAccelerator(device, imgsz)
     detector = YOLODetector(accel, weights, warmup=False, lane_tiles=lane_tiles)
     input_width = int(

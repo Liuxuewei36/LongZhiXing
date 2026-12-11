@@ -19,7 +19,11 @@ from scipy.optimize import linear_sum_assignment
 from core.detector import YOLODetector, SyntheticDetector, baseline_weights
 from core.hardware_accel import HardwareAccelerator, processing_frame
 from core.lane_tracker import TrafficTracker, CLASS_NAMES, load_lanes
-from models.custom_modules import build_custom_model, model_complexity
+from models.custom_modules import (
+    build_custom_model,
+    model_complexity,
+    register_custom_modules,
+)
 from utils.prepare_demo_data import prepare, video_info
 
 
@@ -189,6 +193,7 @@ def main():
     args = parser.parse_args()
     if args.frames < 1:
         parser.error("--frames must be positive")
+    register_custom_modules()
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = prepare(offline=args.synthetic_only)
     synth_path = Path(manifest["synthetic_path"])

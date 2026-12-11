@@ -150,8 +150,9 @@ class MovementCounter:
         edge=self._exit_edge(s)
         mid=self._candidate(s,edge,s['recent'][-1]) if edge else None
         if mid is None:
-            self.diagnostics['unresolved_exit']+=1
-            s['finished']=True
+            if kind=='inferred_border_exit':
+                self.diagnostics['unresolved_exit']+=1
+                s['finished']=True
             return
         movement=self.by_id[mid];vehicle=s['classes'].most_common(1)[0][0]
         self.counted_ids.add(tid);s['finished']=True

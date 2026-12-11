@@ -70,5 +70,24 @@ class ZoneTests(unittest.TestCase):
         self.assertGreater(r['post_count_samples'][0][0],r['last_frame']);self.assertEqual(len(c.events),1)
     def test_destination_stopped_before_progress(self):
         c=counter();feed(c,poly((.5,.91),(.5,.5),(.25,.45)));feed(c,[(.23,.45)]*30);c.finish();self.assertEqual(len(c.events),0)
+    def test_other_movement_route_does_not_keyerror_or_accumulate(self):
+        other_top={**TOP,'lookup':{**TOP['lookup'],('S','W'):(99,'other')}}
+        c=counter(other_top)
+        feed(c,poly((.5,.91),(.5,.51),(.39,.45),(.12,.45)))
+        self.assertEqual(len(c.events),0)
+        self.assertEqual(sum(sum(v.values()) for v in c.counts.values()),0)
+        self.assertEqual(c.results[1]['status'],'other_movement')
+    def test_load_topology_accepts_utf8_bom(self):
+        import tempfile
+        root=Path(__file__).resolve().parents[1]
+        raw_text=(root/'configs/aic21_verified_topology.json').read_text(encoding='utf-8')
+        raw_scene=json.loads((root/'configs/aic21_scene_library.json').read_text(encoding='utf-8'))['scenes']['6']
+        routes=[dict(moi_id=r['moi_id'],movement=r['movement'],path=resample(np.array(r['points'])*[.8,.6],24)) for r in raw_scene['routes']]
+        with tempfile.TemporaryDirectory() as td:
+            bom_cfg=Path(td)/'topo_bom.json'
+            bom_cfg.write_bytes(('\ufeff'+raw_text).encode('utf-8'))
+            loaded=load_topology(bom_cfg,dict(camera=6,homography=np.eye(3).tolist()),routes)
+            self.assertIsNotNone(loaded)
+            self.assertTrue(loaded['zone_transition_enabled'])
 
 if __name__=='__main__':unittest.main()

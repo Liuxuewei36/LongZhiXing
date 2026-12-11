@@ -13,7 +13,7 @@ from utils.match_aic21_moi import resample
 
 
 def load_topology(config, recognition, routes):
-    data=json.loads(Path(config).read_text(encoding='utf-8'))['scenes'].get(str(recognition['camera']))
+    data=json.loads(Path(config).read_text(encoding='utf-8').lstrip('\ufeff'))['scenes'].get(str(recognition['camera']))
     if data is None:return None
     arms={k:transform(v,recognition['homography']).astype(np.float32) for k,v in data['arms'].items()}
     for a in arms.values():

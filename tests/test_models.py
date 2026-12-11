@@ -118,3 +118,55 @@ def test_pretrained_neck_and_head_are_preserved():
         branch.gates.zero_()
         x = torch.rand(1, 3, 128, 128)
         assert torch.allclose(base(x)[0], model(x)[0], atol=1e-5, rtol=1e-5)
+
+
+def test_register_custom_modules_idempotent_and_onnx_gate(tmp_path, monkeypatch):
+    import onnxruntime
+    import ultralytics.nn.modules as ultralytics_modules
+    import ultralytics.nn.tasks as tasks
+    from models.custom_modules import CUSTOM_BRANCH_MODULES
+    import scripts.check_onnx_export as gate
+
+    register_custom_modules()
+    first_parser = tasks.parse_model
+    register_custom_modules()
+    assert tasks.parse_model is first_parser
+    for cls in CUSTOM_BRANCH_MODULES:
+        assert getattr(tasks, cls.__name__) is cls
+        assert getattr(ultralytics_modules, cls.__name__) is cls
+
+    # Candidate + baseline ONNX pure forward gate (no .pt required, temp files auto-cleaned)
+    code, report = gate.run_onnx_gate(
+        yaml_spec="configs/yolov8n_bifpn_cbam.yaml",
+        baseline_yaml="yolov8n.yaml",
+        imgsz=160,
+        runs=2,
+        max_ratio=10.0,
+        device="cpu",
+    )
+    assert code == 0 and report["gate_passed"] is True
+    assert report["retained_onnx"] is None
+    assert report["candidate"]["output_shapes"] == [[1, 84, 525]]
+    assert report["candidate"]["all_outputs_finite"] is True
+    assert report["latency_ratio"] > 0
+
+    # Strict max_ratio threshold failure returns non-zero exit code 2
+    fail_code, fail_report = gate.run_onnx_gate(
+        yaml_spec="configs/yolov8n_bifpn_cbam.yaml",
+        baseline_yaml="yolov8n.yaml",
+        imgsz=160,
+        runs=2,
+        max_ratio=0.01,
+        device="cpu",
+    )
+    assert fail_code == 2 and fail_report["gate_passed"] is False
+
+    # CUDA device must never silently fall back to CPU when CUDA provider is absent
+    saved_onnx = tmp_path / "exported.onnx"
+    gate.export_yaml_to_onnx("yolov8n.yaml", saved_onnx, imgsz=160)
+    monkeypatch.setattr(
+        onnxruntime, "get_available_providers", lambda: ["CPUExecutionProvider"]
+    )
+    with pytest.raises(RuntimeError, match="silent CPU fallback is forbidden"):
+        gate.create_ort_session(saved_onnx, "cuda")
+

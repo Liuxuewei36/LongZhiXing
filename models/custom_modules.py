@@ -172,19 +172,46 @@ class ResidualBiFPN(nn.Module):
         ]
 
 
+CUSTOM_BRANCH_MODULES = (
+    CBAM,
+    EMA,
+    WeightedFusion,
+    BiFPN,
+    FeatureIndex,
+    ResidualBiFPN,
+)
+
+
+def collect_custom_branch(model):
+    """按模块类型动态收集所有自定义新增分支子树（含内部 BN/Conv）及参数 ID 集合。"""
+    custom_modules = set()
+    custom_param_ids = set()
+    for module in model.modules():
+        if isinstance(module, CUSTOM_BRANCH_MODULES):
+            custom_modules.update(module.modules())
+            custom_param_ids.update(id(param) for param in module.parameters())
+    return custom_modules, custom_param_ids
+
+
 def register_custom_modules():
-    """幂等注册自定义网络解析器，不修改第三方安装文件。"""
+    """幂等向 Ultralytics 模块空间注册本项目全部自定义层与 YAML 解析钩子。"""
+    import ultralytics.nn.modules as ultralytics_modules
     import ultralytics.nn.tasks as tasks
     from ultralytics.nn.modules import Conv, C2f, SPPF, Detect, Concat
+
+    for cls in CUSTOM_BRANCH_MODULES:
+        setattr(tasks, cls.__name__, cls)
+        setattr(ultralytics_modules, cls.__name__, cls)
 
     if getattr(tasks.parse_model, "_traffic_custom", False):
         return
     original = tasks.parse_model
+    custom_layer_names = {cls.__name__ for cls in CUSTOM_BRANCH_MODULES}
 
     def parse_model(config, ch, verbose=True):
-        """解析包含 BiFPN 的模型结构，其余模型委托原始 Ultralytics 解析器。"""
+        """解析包含自定义层的模型结构，其余标准模型委托原始 Ultralytics 解析器。"""
         specs = config["backbone"] + config["head"]
-        if not any(spec[2] in ("BiFPN", "ResidualBiFPN") for spec in specs):
+        if not any(spec[2] in custom_layer_names for spec in specs):
             return original(config, ch, verbose)
         channels, layers, save = [], [], []
         for i, (source, repeats, name, raw_args) in enumerate(specs):
@@ -249,8 +276,6 @@ def register_custom_modules():
 
     parse_model._traffic_custom = True
     tasks.parse_model = parse_model
-    for cls in (CBAM, EMA, BiFPN, ResidualBiFPN, FeatureIndex):
-        setattr(tasks, cls.__name__, cls)
 
 
 def build_custom_model(pretrained=None):

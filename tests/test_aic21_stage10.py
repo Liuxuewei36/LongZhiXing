@@ -48,5 +48,19 @@ class TestOnlineScene(unittest.TestCase):
     def test_duplicate_id(self):
         c=counter();with_row=obj(.4,.3)
         with self.assertRaises(ValueError):c.update([with_row,with_row],(1000,1000,3))
+    def test_empty_1d_none_and_7col_tracks(self):
+        c=counter()
+        c.update(None,(1000,1000,3))
+        c.update(np.array([],dtype=float),(1000,1000,3))
+        c.update(np.empty((0,7),dtype=float),(1000,1000,3))
+        self.assertEqual(c.frames,3)
+        for y in np.linspace(.15,.85,25):
+            row7=obj(.4,y)[:7]
+            c.update(np.asarray([row7],dtype=float),(1000,1000,3))
+        self.assertEqual(c.counts['straight']['Car'],1)
+        with self.assertRaises(ValueError):
+            c.update(np.ones((7,),dtype=float),(1000,1000,3))
+        with self.assertRaises(ValueError):
+            c.update(np.ones((1,6),dtype=float),(1000,1000,3))
 
 if __name__=='__main__':unittest.main()

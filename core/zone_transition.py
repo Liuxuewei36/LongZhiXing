@@ -9,6 +9,7 @@ from collections import Counter
 import math
 import cv2
 import numpy as np
+from core.scene_moi import CLASSES
 
 
 class ZoneTransition:
@@ -75,7 +76,8 @@ class ZoneTransition:
         for v in s:votes[int(v[6])]+=float(v[5])
         cls=votes.most_common(1)[0][0]
         if cls not in (2,5,7):return None
-        return dict(status='counted',moi_id=int(moi),movement=move,
+        status='counted' if move in CLASSES else 'other_movement'
+        return dict(status=status,moi_id=int(moi),movement=move,
                     vehicle_class='Truck' if cls==7 else 'Car',
                     match_method='ordered_exclusive_road_arms',completion='observed_zone_transition',
                     entry_arm=a,exit_arm=b,zone_sequence='>'.join(seq),
