@@ -1,0 +1,53 @@
+{
+  "video_id": 15,
+  "video": "cam_6_snow.mp4",
+  "camera": 6,
+  "split": "train",
+  "fps": 10.0,
+  "expected_frames": 3000,
+  "size_bytes": 63736634,
+  "path": "Dataset_A\\cam_6_snow.mp4",
+  "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+  "source_stamp": {
+    "size_bytes": 63736634,
+    "mtime_ns": 1578353886000000000
+  },
+  "original_size": [
+    1280,
+    960
+  ],
+  "processed_size": [
+    1280,
+    960
+  ],
+  "processed_frames": 3000,
+  "full_video": true,
+  "track_ids": 147,
+  "candidate_tracks": 75,
+  "observations": 8919,
+  "elapsed_seconds": 79.859,
+  "extraction_fps": 37.566,
+  "model": "yolov8n.pt",
+  "hardware": {
+    "device": "cuda:0",
+    "half": true,
+    "imgsz": 640,
+    "cpu_threads": 4,
+    "backend": "pytorch",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "postprocess": "native",
+    "stage_synchronization": false,
+    "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+    "torch": "2.8.0+cu128",
+    "mps_available": false,
+    "cuda_available": true,
+    "fallback_reason": null
+  },
+  "trajectory_file": "trajectories\\cam_6_snow.json.gz",
+  "preview_file": "previews\\cam_6_snow.jpg",
+  "quality_flags": {
+    "short_track": 48,
+    "small_net_displacement": 63,
+    "large_temporal_gap": 2
+  }
+}

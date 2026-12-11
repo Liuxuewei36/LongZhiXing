@@ -1,0 +1,4 @@
+﻿completion,destination_zone_frame,entry_arm,entry_zone_frame,event_frame,event_seconds,exit_arm,first_frame,last_frame,match_method,moi_id,movement,observations,status,track_id,vehicle_class,zone_center_displacement,zone_destination_progress,zone_direction_cosine,zone_moving_windows,zone_net_displacement,zone_outward_cosine,zone_sequence,zone_status
+observed_zone_transition,57,N,27,59,5.9,W,27,59,ordered_exclusive_road_arms,1,straight,33,counted,12,Car,0.335044,0.031763,0.991944,16,0.337575,0.917453,N>W,zone_transition_confirmed
+observed_zone_transition,251,W,223,253,25.3,N,223,253,ordered_exclusive_road_arms,6,straight,31,counted,38,Car,0.398893,0.01796,0.995867,15,0.402978,0.746787,W>N,zone_transition_confirmed
+observed_zone_transition,461,W,437,463,46.3,N,437,463,ordered_exclusive_road_arms,6,straight,27,counted,73,Car,0.394862,0.02177,0.995083,13,0.399651,0.802993,W>N,zone_transition_confirmed

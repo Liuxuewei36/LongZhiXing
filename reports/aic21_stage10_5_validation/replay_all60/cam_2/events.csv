@@ -1,0 +1,7 @@
+﻿completion,destination_zone_frame,entry_arm,entry_zone_frame,event_frame,event_seconds,exit_arm,first_frame,last_frame,match_method,moi_id,movement,observations,status,track_id,vehicle_class,zone_center_displacement,zone_destination_progress,zone_direction_cosine,zone_moving_windows,zone_net_displacement,zone_outward_cosine,zone_sequence,zone_status
+observed_zone_transition,183,B,137,185,18.5,A,137,185,ordered_exclusive_road_arms,1,straight,49,counted,435,Car,0.421544,0.031637,0.99572,24,0.42468,0.998351,B>A,zone_transition_confirmed
+observed_zone_transition,268,A,224,270,27.0,B,224,270,ordered_exclusive_road_arms,2,straight,47,counted,536,Car,0.474932,0.010718,0.997829,23,0.480639,0.988126,A>B,zone_transition_confirmed
+observed_zone_transition,335,B,288,337,33.7,A,288,337,ordered_exclusive_road_arms,1,straight,50,counted,723,Car,0.41181,0.03054,0.99846,25,0.415237,0.999924,B>A,zone_transition_confirmed
+observed_zone_transition,380,B,336,382,38.2,A,336,382,ordered_exclusive_road_arms,1,straight,47,counted,878,Car,0.415494,0.032195,0.997814,23,0.417885,0.999814,B>A,zone_transition_confirmed
+observed_zone_transition,430,A,383,432,43.2,B,383,432,ordered_exclusive_road_arms,2,straight,50,counted,938,Car,0.521147,0.011244,0.997949,25,0.529803,0.995637,A>B,zone_transition_confirmed
+observed_zone_transition,505,B,447,507,50.7,A,447,507,ordered_exclusive_road_arms,1,straight,61,counted,1058,Car,0.435021,0.025712,0.994961,30,0.437969,0.998815,B>A,zone_transition_confirmed

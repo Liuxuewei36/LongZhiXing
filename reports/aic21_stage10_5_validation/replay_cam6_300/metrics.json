@@ -1,0 +1,74 @@
+{
+  "scope": "Cached Stage 1 predictions; known camera ID and identity alignment; different event definition from official ROI exits; no independent GT",
+  "videos": [
+    {
+      "video": "cam_6.mp4",
+      "split": "train",
+      "camera": 6,
+      "fps": 10.0,
+      "zones": 4,
+      "target_mois": 12,
+      "frames": 3000,
+      "counts": {
+        "left": {
+          "Car": 21,
+          "Truck": 0
+        },
+        "straight": {
+          "Car": 65,
+          "Truck": 2
+        },
+        "right": {
+          "Car": 24,
+          "Truck": 0
+        }
+      },
+      "total": 112,
+      "checkpoint_counts": {
+        "left": 0,
+        "straight": 0,
+        "right": 0
+      },
+      "zone_transition_counts": {
+        "left": 21,
+        "straight": 66,
+        "right": 23
+      },
+      "roi_exit_or_edge_total": 2,
+      "status": {
+        "never_in_roi": 110,
+        "counted": 112,
+        "same_arm_or_uturn": 16,
+        "stationary_or_jitter": 37,
+        "insufficient_track_quality": 72,
+        "lost_or_not_completed": 33,
+        "zone_roi_conflict": 9,
+        "unknown_entry_or_exit_arm": 37,
+        "corner_route_unconfirmed": 1,
+        "no_outward_roi_motion": 1,
+        "right_censored_at_end": 5
+      },
+      "completion_types": {
+        "observed_zone_transition": 110,
+        "inferred_image_edge_exit": 2
+      },
+      "moi_counts": {
+        "1": 13,
+        "9": 7,
+        "8": 24,
+        "7": 5,
+        "6": 7,
+        "12": 6,
+        "11": 11,
+        "5": 26,
+        "4": 5,
+        "3": 1,
+        "10": 1,
+        "2": 6
+      },
+      "reappeared_after_resolution": 0,
+      "lost_grace_frames": 31,
+      "topology_mode": "road_arms_zone_transition"
+    }
+  ]
+}

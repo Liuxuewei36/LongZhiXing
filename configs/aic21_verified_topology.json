@@ -1,0 +1,2377 @@
+{
+  "schema_version": 1,
+  "source": "Stage 10.5: manual road-arm polygons transcribed from official screenshots; no held-out tracks used for digitization; 98 target MOIs, six ramp MOIs excluded. Not official per-track GT.",
+  "scenes": {
+    "1": {
+      "arms": {
+        "A": [
+          [
+            0.02,
+            0.253
+          ],
+          [
+            0.3,
+            0.216
+          ],
+          [
+            0.32,
+            0.34
+          ],
+          [
+            0.02,
+            0.405
+          ]
+        ],
+        "B": [
+          [
+            0.6,
+            0.115
+          ],
+          [
+            0.77,
+            0.1
+          ],
+          [
+            0.84,
+            0.205
+          ],
+          [
+            0.67,
+            0.267
+          ],
+          [
+            0.6,
+            0.27
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "B",
+          "A",
+          1,
+          "straight"
+        ],
+        [
+          "A",
+          "B",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "highway_mainline_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "2": {
+      "arms": {
+        "A": [
+          [
+            0.01,
+            0.51
+          ],
+          [
+            0.2,
+            0.4
+          ],
+          [
+            0.29,
+            0.64
+          ],
+          [
+            0.09,
+            0.91
+          ],
+          [
+            0.01,
+            0.97
+          ]
+        ],
+        "B": [
+          [
+            0.64,
+            0.11
+          ],
+          [
+            0.82,
+            0.025
+          ],
+          [
+            0.91,
+            0.02
+          ],
+          [
+            0.84,
+            0.15
+          ],
+          [
+            0.73,
+            0.285
+          ],
+          [
+            0.64,
+            0.24
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "B",
+          "A",
+          1,
+          "straight"
+        ],
+        [
+          "A",
+          "B",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "highway_mainline_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "3": {
+      "arms": {
+        "A": [
+          [
+            0.01,
+            0.44
+          ],
+          [
+            0.22,
+            0.396
+          ],
+          [
+            0.24,
+            0.56
+          ],
+          [
+            0.01,
+            0.646
+          ]
+        ],
+        "B": [
+          [
+            0.78,
+            0.21
+          ],
+          [
+            0.99,
+            0.165
+          ],
+          [
+            0.99,
+            0.355
+          ],
+          [
+            0.79,
+            0.4
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "B",
+          "A",
+          1,
+          "straight"
+        ],
+        [
+          "A",
+          "B",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "highway_mainline_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "4": {
+      "arms": {
+        "NW": [
+          [
+            0.005,
+            0.13
+          ],
+          [
+            0.17,
+            0.09
+          ],
+          [
+            0.25,
+            0.19
+          ],
+          [
+            0.17,
+            0.28
+          ],
+          [
+            0.005,
+            0.37
+          ]
+        ],
+        "NE": [
+          [
+            0.37,
+            0.075
+          ],
+          [
+            0.73,
+            0.075
+          ],
+          [
+            0.83,
+            0.17
+          ],
+          [
+            0.67,
+            0.245
+          ],
+          [
+            0.43,
+            0.19
+          ]
+        ],
+        "SE": [
+          [
+            0.78,
+            0.33
+          ],
+          [
+            0.99,
+            0.31
+          ],
+          [
+            0.99,
+            0.97
+          ],
+          [
+            0.69,
+            0.98
+          ],
+          [
+            0.64,
+            0.82
+          ],
+          [
+            0.78,
+            0.62
+          ]
+        ],
+        "SW": [
+          [
+            0.005,
+            0.38
+          ],
+          [
+            0.14,
+            0.35
+          ],
+          [
+            0.27,
+            0.47
+          ],
+          [
+            0.31,
+            0.69
+          ],
+          [
+            0.15,
+            0.98
+          ],
+          [
+            0.005,
+            0.99
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "NW",
+          "SW",
+          1,
+          "right"
+        ],
+        [
+          "NW",
+          "SE",
+          2,
+          "straight"
+        ],
+        [
+          "NW",
+          "NE",
+          3,
+          "left"
+        ],
+        [
+          "NE",
+          "NW",
+          4,
+          "right"
+        ],
+        [
+          "NE",
+          "SW",
+          5,
+          "straight"
+        ],
+        [
+          "NE",
+          "SE",
+          6,
+          "left"
+        ],
+        [
+          "SE",
+          "NE",
+          7,
+          "right"
+        ],
+        [
+          "SE",
+          "NW",
+          8,
+          "straight"
+        ],
+        [
+          "SE",
+          "SW",
+          9,
+          "left"
+        ],
+        [
+          "SW",
+          "SE",
+          10,
+          "right"
+        ],
+        [
+          "SW",
+          "NE",
+          11,
+          "straight"
+        ],
+        [
+          "SW",
+          "NW",
+          12,
+          "left"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "scene_type": "four_arm_intersection",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "5": {
+      "arms": {
+        "NW": [
+          [
+            0.005,
+            0.16
+          ],
+          [
+            0.18,
+            0.11
+          ],
+          [
+            0.27,
+            0.225
+          ],
+          [
+            0.19,
+            0.32
+          ],
+          [
+            0.04,
+            0.4
+          ],
+          [
+            0.005,
+            0.36
+          ]
+        ],
+        "NE": [
+          [
+            0.32,
+            0.075
+          ],
+          [
+            0.64,
+            0.09
+          ],
+          [
+            0.77,
+            0.19
+          ],
+          [
+            0.65,
+            0.26
+          ],
+          [
+            0.43,
+            0.22
+          ],
+          [
+            0.31,
+            0.17
+          ]
+        ],
+        "SE": [
+          [
+            0.7,
+            0.29
+          ],
+          [
+            0.87,
+            0.25
+          ],
+          [
+            0.96,
+            0.4
+          ],
+          [
+            0.82,
+            0.7
+          ],
+          [
+            0.65,
+            0.96
+          ],
+          [
+            0.51,
+            0.96
+          ],
+          [
+            0.54,
+            0.79
+          ],
+          [
+            0.68,
+            0.57
+          ]
+        ],
+        "SW": [
+          [
+            0.005,
+            0.43
+          ],
+          [
+            0.14,
+            0.37
+          ],
+          [
+            0.25,
+            0.49
+          ],
+          [
+            0.26,
+            0.65
+          ],
+          [
+            0.15,
+            0.8
+          ],
+          [
+            0.16,
+            0.99
+          ],
+          [
+            0.005,
+            0.99
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "NW",
+          "SW",
+          1,
+          "right"
+        ],
+        [
+          "NW",
+          "SE",
+          2,
+          "straight"
+        ],
+        [
+          "NW",
+          "NE",
+          3,
+          "left"
+        ],
+        [
+          "NE",
+          "NW",
+          4,
+          "right"
+        ],
+        [
+          "NE",
+          "SW",
+          5,
+          "straight"
+        ],
+        [
+          "NE",
+          "SE",
+          6,
+          "left"
+        ],
+        [
+          "SE",
+          "NE",
+          7,
+          "right"
+        ],
+        [
+          "SE",
+          "NW",
+          8,
+          "straight"
+        ],
+        [
+          "SE",
+          "SW",
+          9,
+          "left"
+        ],
+        [
+          "SW",
+          "SE",
+          10,
+          "right"
+        ],
+        [
+          "SW",
+          "NE",
+          11,
+          "straight"
+        ],
+        [
+          "SW",
+          "NW",
+          12,
+          "left"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "scene_type": "four_arm_intersection",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "6": {
+      "arms": {
+        "NW": [
+          [
+            0.065,
+            0.115
+          ],
+          [
+            0.32,
+            0.11
+          ],
+          [
+            0.35,
+            0.215
+          ],
+          [
+            0.23,
+            0.32
+          ],
+          [
+            0.115,
+            0.29
+          ]
+        ],
+        "NE": [
+          [
+            0.7,
+            0.165
+          ],
+          [
+            1.0,
+            0.18
+          ],
+          [
+            1.0,
+            0.47
+          ],
+          [
+            0.82,
+            0.445
+          ],
+          [
+            0.7,
+            0.32
+          ]
+        ],
+        "SE": [
+          [
+            0.76,
+            0.58
+          ],
+          [
+            1.0,
+            0.55
+          ],
+          [
+            1.0,
+            1.0
+          ],
+          [
+            0.58,
+            1.0
+          ],
+          [
+            0.66,
+            0.78
+          ]
+        ],
+        "SW": [
+          [
+            0.0,
+            0.3
+          ],
+          [
+            0.115,
+            0.3
+          ],
+          [
+            0.18,
+            0.45
+          ],
+          [
+            0.18,
+            0.69
+          ],
+          [
+            0.0,
+            0.72
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "NW",
+          "SW",
+          1,
+          "right"
+        ],
+        [
+          "NW",
+          "SE",
+          2,
+          "straight"
+        ],
+        [
+          "NW",
+          "NE",
+          3,
+          "left"
+        ],
+        [
+          "NE",
+          "NW",
+          4,
+          "right"
+        ],
+        [
+          "NE",
+          "SW",
+          5,
+          "straight"
+        ],
+        [
+          "NE",
+          "SE",
+          6,
+          "left"
+        ],
+        [
+          "SE",
+          "NE",
+          7,
+          "right"
+        ],
+        [
+          "SE",
+          "NW",
+          8,
+          "straight"
+        ],
+        [
+          "SE",
+          "SW",
+          9,
+          "left"
+        ],
+        [
+          "SW",
+          "SE",
+          10,
+          "right"
+        ],
+        [
+          "SW",
+          "NE",
+          11,
+          "straight"
+        ],
+        [
+          "SW",
+          "NW",
+          12,
+          "left"
+        ]
+      ],
+      "corner_moi_ids": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "turn_gate_enabled": true,
+      "zone_transition_enabled": true,
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      },
+      "scene_type": "four_arm_intersection",
+      "source": "Stage 10.4 unchanged geometry and settings."
+    },
+    "7": {
+      "arms": {
+        "NW": [
+          [
+            0.36,
+            0.29
+          ],
+          [
+            0.55,
+            0.25
+          ],
+          [
+            0.58,
+            0.42
+          ],
+          [
+            0.48,
+            0.49
+          ],
+          [
+            0.33,
+            0.47
+          ]
+        ],
+        "NE": [
+          [
+            0.82,
+            0.47
+          ],
+          [
+            0.997,
+            0.48
+          ],
+          [
+            0.997,
+            0.63
+          ],
+          [
+            0.8,
+            0.61
+          ]
+        ],
+        "SE": [
+          [
+            0.61,
+            0.66
+          ],
+          [
+            0.75,
+            0.63
+          ],
+          [
+            0.78,
+            0.97
+          ],
+          [
+            0.56,
+            0.97
+          ]
+        ],
+        "SW": [
+          [
+            0.005,
+            0.47
+          ],
+          [
+            0.22,
+            0.48
+          ],
+          [
+            0.28,
+            0.58
+          ],
+          [
+            0.19,
+            0.65
+          ],
+          [
+            0.005,
+            0.62
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "NW",
+          "SW",
+          1,
+          "right"
+        ],
+        [
+          "NW",
+          "SE",
+          2,
+          "straight"
+        ],
+        [
+          "NW",
+          "NE",
+          3,
+          "left"
+        ],
+        [
+          "NE",
+          "NW",
+          4,
+          "right"
+        ],
+        [
+          "NE",
+          "SW",
+          5,
+          "straight"
+        ],
+        [
+          "NE",
+          "SE",
+          6,
+          "left"
+        ],
+        [
+          "SE",
+          "NE",
+          7,
+          "right"
+        ],
+        [
+          "SE",
+          "NW",
+          8,
+          "straight"
+        ],
+        [
+          "SE",
+          "SW",
+          9,
+          "left"
+        ],
+        [
+          "SW",
+          "SE",
+          10,
+          "right"
+        ],
+        [
+          "SW",
+          "NE",
+          11,
+          "straight"
+        ],
+        [
+          "SW",
+          "NW",
+          12,
+          "left"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "scene_type": "four_arm_intersection",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "8": {
+      "arms": {
+        "N": [
+          [
+            0.43,
+            0.005
+          ],
+          [
+            0.71,
+            0.005
+          ],
+          [
+            0.79,
+            0.1
+          ],
+          [
+            0.69,
+            0.2
+          ],
+          [
+            0.53,
+            0.19
+          ],
+          [
+            0.39,
+            0.12
+          ]
+        ],
+        "W": [
+          [
+            0.005,
+            0.3
+          ],
+          [
+            0.15,
+            0.25
+          ],
+          [
+            0.28,
+            0.39
+          ],
+          [
+            0.23,
+            0.55
+          ],
+          [
+            0.24,
+            0.62
+          ],
+          [
+            0.005,
+            0.72
+          ]
+        ],
+        "E": [
+          [
+            0.77,
+            0.31
+          ],
+          [
+            0.9,
+            0.34
+          ],
+          [
+            0.995,
+            0.49
+          ],
+          [
+            0.995,
+            0.99
+          ],
+          [
+            0.6,
+            0.99
+          ],
+          [
+            0.52,
+            0.8
+          ],
+          [
+            0.69,
+            0.68
+          ],
+          [
+            0.77,
+            0.54
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "N",
+          "W",
+          1,
+          "straight"
+        ],
+        [
+          "N",
+          "E",
+          2,
+          "left"
+        ],
+        [
+          "E",
+          "N",
+          3,
+          "right"
+        ],
+        [
+          "E",
+          "W",
+          4,
+          "left"
+        ],
+        [
+          "W",
+          "E",
+          5,
+          "right"
+        ],
+        [
+          "W",
+          "N",
+          6,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [
+        3,
+        5
+      ],
+      "scene_type": "three_arm_intersection",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "9": {
+      "arms": {
+        "NW": [
+          [
+            0.005,
+            0.22
+          ],
+          [
+            0.24,
+            0.2
+          ],
+          [
+            0.31,
+            0.28
+          ],
+          [
+            0.22,
+            0.4
+          ],
+          [
+            0.005,
+            0.49
+          ]
+        ],
+        "NE": [
+          [
+            0.58,
+            0.08
+          ],
+          [
+            0.86,
+            0.04
+          ],
+          [
+            0.95,
+            0.19
+          ],
+          [
+            0.78,
+            0.34
+          ],
+          [
+            0.64,
+            0.28
+          ],
+          [
+            0.53,
+            0.2
+          ]
+        ],
+        "SE": [
+          [
+            0.83,
+            0.37
+          ],
+          [
+            0.995,
+            0.35
+          ],
+          [
+            0.995,
+            0.66
+          ],
+          [
+            0.81,
+            0.62
+          ],
+          [
+            0.72,
+            0.52
+          ]
+        ],
+        "SW": [
+          [
+            0.005,
+            0.55
+          ],
+          [
+            0.18,
+            0.49
+          ],
+          [
+            0.36,
+            0.61
+          ],
+          [
+            0.47,
+            0.79
+          ],
+          [
+            0.26,
+            0.99
+          ],
+          [
+            0.005,
+            0.99
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "NW",
+          "SW",
+          1,
+          "right"
+        ],
+        [
+          "NW",
+          "SE",
+          2,
+          "straight"
+        ],
+        [
+          "NW",
+          "NE",
+          3,
+          "left"
+        ],
+        [
+          "NE",
+          "NW",
+          4,
+          "right"
+        ],
+        [
+          "NE",
+          "SW",
+          5,
+          "straight"
+        ],
+        [
+          "NE",
+          "SE",
+          6,
+          "left"
+        ],
+        [
+          "SE",
+          "NE",
+          7,
+          "right"
+        ],
+        [
+          "SE",
+          "NW",
+          8,
+          "straight"
+        ],
+        [
+          "SE",
+          "SW",
+          9,
+          "left"
+        ],
+        [
+          "SW",
+          "SE",
+          10,
+          "right"
+        ],
+        [
+          "SW",
+          "NE",
+          11,
+          "straight"
+        ],
+        [
+          "SW",
+          "NW",
+          12,
+          "left"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "scene_type": "four_arm_intersection",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "10": {
+      "arms": {
+        "IN": [
+          [
+            0.3,
+            0.17
+          ],
+          [
+            0.51,
+            0.17
+          ],
+          [
+            0.57,
+            0.54
+          ],
+          [
+            0.37,
+            0.54
+          ],
+          [
+            0.2,
+            0.53
+          ],
+          [
+            0.015,
+            0.51
+          ],
+          [
+            0.18,
+            0.35
+          ]
+        ],
+        "R": [
+          [
+            0.001,
+            0.565
+          ],
+          [
+            0.12,
+            0.57
+          ],
+          [
+            0.12,
+            0.69
+          ],
+          [
+            0.001,
+            0.78
+          ]
+        ],
+        "S": [
+          [
+            0.13,
+            0.73
+          ],
+          [
+            0.42,
+            0.68
+          ],
+          [
+            0.56,
+            0.99
+          ],
+          [
+            0.07,
+            0.99
+          ]
+        ],
+        "L": [
+          [
+            0.65,
+            0.58
+          ],
+          [
+            0.87,
+            0.56
+          ],
+          [
+            0.995,
+            0.61
+          ],
+          [
+            0.995,
+            0.89
+          ],
+          [
+            0.73,
+            0.85
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "IN",
+          "R",
+          1,
+          "right"
+        ],
+        [
+          "IN",
+          "S",
+          2,
+          "straight"
+        ],
+        [
+          "IN",
+          "L",
+          3,
+          "left"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [
+        1
+      ],
+      "scene_type": "single_approach",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      },
+      "auxiliary": {
+        "source": "Project extension, cam_10 opposite carriageway, not an official AIC21 MOI. Visual road geometry with cached trajectory inspection.",
+        "arms": {
+          "UP_NEAR": [
+            [
+              0.755,
+              0.305
+            ],
+            [
+              0.865,
+              0.305
+            ],
+            [
+              0.997,
+              0.402
+            ],
+            [
+              0.997,
+              0.548
+            ],
+            [
+              0.855,
+              0.442
+            ],
+            [
+              0.755,
+              0.345
+            ]
+          ],
+          "UP_FAR": [
+            [
+              0.642,
+              0.135
+            ],
+            [
+              0.728,
+              0.135
+            ],
+            [
+              0.845,
+              0.272
+            ],
+            [
+              0.76,
+              0.287
+            ],
+            [
+              0.695,
+              0.215
+            ]
+          ]
+        },
+        "routes": [
+          [
+            "UP_NEAR",
+            "UP_FAR",
+            1001,
+            "straight"
+          ]
+        ]
+      }
+    },
+    "11": {
+      "arms": {
+        "IN": [
+          [
+            0.27,
+            0.23
+          ],
+          [
+            0.38,
+            0.23
+          ],
+          [
+            0.55,
+            0.55
+          ],
+          [
+            0.2,
+            0.55
+          ],
+          [
+            0.02,
+            0.54
+          ],
+          [
+            0.14,
+            0.4
+          ]
+        ],
+        "R": [
+          [
+            0.001,
+            0.57
+          ],
+          [
+            0.11,
+            0.57
+          ],
+          [
+            0.12,
+            0.7
+          ],
+          [
+            0.001,
+            0.78
+          ]
+        ],
+        "S": [
+          [
+            0.12,
+            0.72
+          ],
+          [
+            0.43,
+            0.66
+          ],
+          [
+            0.57,
+            0.99
+          ],
+          [
+            0.05,
+            0.99
+          ]
+        ],
+        "L": [
+          [
+            0.59,
+            0.58
+          ],
+          [
+            0.83,
+            0.56
+          ],
+          [
+            0.995,
+            0.64
+          ],
+          [
+            0.995,
+            0.91
+          ],
+          [
+            0.72,
+            0.84
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "IN",
+          "R",
+          1,
+          "right"
+        ],
+        [
+          "IN",
+          "S",
+          2,
+          "straight"
+        ],
+        [
+          "IN",
+          "L",
+          3,
+          "left"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [
+        1
+      ],
+      "scene_type": "single_approach",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "12": {
+      "arms": {
+        "IN": [
+          [
+            0.255,
+            0.14
+          ],
+          [
+            0.43,
+            0.14
+          ],
+          [
+            0.53,
+            0.29
+          ],
+          [
+            0.47,
+            0.345
+          ],
+          [
+            0.18,
+            0.345
+          ],
+          [
+            0.11,
+            0.3
+          ]
+        ],
+        "R": [
+          [
+            0.001,
+            0.36
+          ],
+          [
+            0.17,
+            0.365
+          ],
+          [
+            0.19,
+            0.46
+          ],
+          [
+            0.001,
+            0.51
+          ]
+        ],
+        "S": [
+          [
+            0.12,
+            0.55
+          ],
+          [
+            0.4,
+            0.49
+          ],
+          [
+            0.53,
+            0.99
+          ],
+          [
+            0.015,
+            0.99
+          ]
+        ],
+        "L": [
+          [
+            0.59,
+            0.36
+          ],
+          [
+            0.9,
+            0.35
+          ],
+          [
+            0.995,
+            0.45
+          ],
+          [
+            0.995,
+            0.78
+          ],
+          [
+            0.66,
+            0.67
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "IN",
+          "R",
+          1,
+          "right"
+        ],
+        [
+          "IN",
+          "S",
+          2,
+          "straight"
+        ],
+        [
+          "IN",
+          "L",
+          3,
+          "left"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [
+        1
+      ],
+      "scene_type": "single_approach",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "13": {
+      "arms": {
+        "IN": [
+          [
+            0.27,
+            0.255
+          ],
+          [
+            0.51,
+            0.255
+          ],
+          [
+            0.61,
+            0.32
+          ],
+          [
+            0.52,
+            0.37
+          ],
+          [
+            0.31,
+            0.37
+          ]
+        ],
+        "R": [
+          [
+            0.001,
+            0.415
+          ],
+          [
+            0.23,
+            0.41
+          ],
+          [
+            0.26,
+            0.49
+          ],
+          [
+            0.001,
+            0.56
+          ]
+        ],
+        "S": [
+          [
+            0.3,
+            0.57
+          ],
+          [
+            0.58,
+            0.58
+          ],
+          [
+            0.68,
+            0.99
+          ],
+          [
+            0.2,
+            0.99
+          ]
+        ],
+        "L": [
+          [
+            0.7,
+            0.43
+          ],
+          [
+            0.995,
+            0.43
+          ],
+          [
+            0.995,
+            0.72
+          ],
+          [
+            0.7,
+            0.65
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "IN",
+          "R",
+          1,
+          "right"
+        ],
+        [
+          "IN",
+          "S",
+          2,
+          "straight"
+        ],
+        [
+          "IN",
+          "L",
+          3,
+          "left"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [
+        1
+      ],
+      "scene_type": "single_approach",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "14": {
+      "arms": {
+        "A": [
+          [
+            0.005,
+            0.57
+          ],
+          [
+            0.26,
+            0.57
+          ],
+          [
+            0.37,
+            0.75
+          ],
+          [
+            0.37,
+            0.99
+          ],
+          [
+            0.005,
+            0.99
+          ]
+        ],
+        "B": [
+          [
+            0.72,
+            0.61
+          ],
+          [
+            0.995,
+            0.69
+          ],
+          [
+            0.995,
+            0.86
+          ],
+          [
+            0.74,
+            0.9
+          ],
+          [
+            0.66,
+            0.79
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "B",
+          "A",
+          1,
+          "straight"
+        ],
+        [
+          "A",
+          "B",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "urban_through_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "15": {
+      "arms": {
+        "A": [
+          [
+            0.19,
+            0.18
+          ],
+          [
+            0.38,
+            0.21
+          ],
+          [
+            0.47,
+            0.29
+          ],
+          [
+            0.33,
+            0.38
+          ],
+          [
+            0.22,
+            0.33
+          ]
+        ],
+        "B": [
+          [
+            0.73,
+            0.4
+          ],
+          [
+            0.995,
+            0.44
+          ],
+          [
+            0.995,
+            0.71
+          ],
+          [
+            0.76,
+            0.65
+          ],
+          [
+            0.62,
+            0.52
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "A",
+          "B",
+          1,
+          "straight"
+        ],
+        [
+          "B",
+          "A",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "urban_through_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "16": {
+      "arms": {
+        "A": [
+          [
+            0.255,
+            0.185
+          ],
+          [
+            0.57,
+            0.185
+          ],
+          [
+            0.65,
+            0.39
+          ],
+          [
+            0.19,
+            0.39
+          ]
+        ],
+        "B": [
+          [
+            0.13,
+            0.72
+          ],
+          [
+            0.7,
+            0.72
+          ],
+          [
+            0.81,
+            0.99
+          ],
+          [
+            0.04,
+            0.99
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "A",
+          "B",
+          1,
+          "straight"
+        ],
+        [
+          "B",
+          "A",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "urban_through_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "17": {
+      "arms": {
+        "A": [
+          [
+            0.28,
+            0.21
+          ],
+          [
+            0.6,
+            0.21
+          ],
+          [
+            0.72,
+            0.36
+          ],
+          [
+            0.3,
+            0.4
+          ]
+        ],
+        "B": [
+          [
+            0.4,
+            0.7
+          ],
+          [
+            0.995,
+            0.68
+          ],
+          [
+            0.995,
+            0.99
+          ],
+          [
+            0.51,
+            0.99
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "A",
+          "B",
+          1,
+          "straight"
+        ],
+        [
+          "B",
+          "A",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "urban_through_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "18": {
+      "arms": {
+        "A": [
+          [
+            0.3,
+            0.265
+          ],
+          [
+            0.6,
+            0.265
+          ],
+          [
+            0.65,
+            0.42
+          ],
+          [
+            0.24,
+            0.42
+          ]
+        ],
+        "B": [
+          [
+            0.08,
+            0.75
+          ],
+          [
+            0.65,
+            0.75
+          ],
+          [
+            0.73,
+            0.99
+          ],
+          [
+            0.005,
+            0.99
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "A",
+          "B",
+          1,
+          "straight"
+        ],
+        [
+          "B",
+          "A",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "urban_through_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "19": {
+      "arms": {
+        "A": [
+          [
+            0.43,
+            0.35
+          ],
+          [
+            0.68,
+            0.35
+          ],
+          [
+            0.71,
+            0.5
+          ],
+          [
+            0.39,
+            0.5
+          ]
+        ],
+        "B": [
+          [
+            0.31,
+            0.77
+          ],
+          [
+            0.76,
+            0.77
+          ],
+          [
+            0.81,
+            0.99
+          ],
+          [
+            0.25,
+            0.99
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "A",
+          "B",
+          1,
+          "straight"
+        ],
+        [
+          "B",
+          "A",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "urban_through_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    },
+    "20": {
+      "arms": {
+        "A": [
+          [
+            0.45,
+            0.45
+          ],
+          [
+            0.75,
+            0.42
+          ],
+          [
+            0.79,
+            0.6
+          ],
+          [
+            0.33,
+            0.6
+          ]
+        ],
+        "B": [
+          [
+            0.005,
+            0.78
+          ],
+          [
+            0.66,
+            0.78
+          ],
+          [
+            0.74,
+            0.99
+          ],
+          [
+            0.005,
+            0.99
+          ]
+        ]
+      },
+      "routes": [
+        [
+          "A",
+          "B",
+          1,
+          "straight"
+        ],
+        [
+          "B",
+          "A",
+          2,
+          "straight"
+        ]
+      ],
+      "zone_transition_enabled": true,
+      "turn_gate_enabled": false,
+      "corner_moi_ids": [],
+      "scene_type": "urban_through_only",
+      "source": "Manual digitization of supplied official screenshot; approximate engineering zones, not official ground truth.",
+      "zone_settings": {
+        "dwell_seconds": 0.2,
+        "boundary_margin": 0.0015,
+        "max_gap_seconds": 0.4,
+        "min_displacement": 0.025,
+        "min_destination_progress": 0.004,
+        "min_direction_cosine": 0.25,
+        "min_outward_cosine": 0.15
+      }
+    }
+  }
+}

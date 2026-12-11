@@ -1,0 +1,7 @@
+﻿movement,vehicle_class,count
+left,Car,4
+left,Truck,0
+straight,Car,12
+straight,Truck,1
+right,Car,5
+right,Truck,0

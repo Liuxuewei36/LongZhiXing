@@ -1,0 +1,10 @@
+﻿completion,destination_zone_frame,entry_arm,entry_zone_frame,event_frame,event_seconds,exit_arm,first_frame,last_frame,match_method,moi_id,movement,observations,status,track_id,vehicle_class,zone_center_displacement,zone_destination_progress,zone_direction_cosine,zone_moving_windows,zone_net_displacement,zone_outward_cosine,zone_sequence,zone_status
+observed_zone_transition,68,B,39,70,7.0,A,39,70,ordered_exclusive_road_arms,1,straight,32,counted,70,Car,0.270603,0.028464,1.0,16,0.271148,0.999998,B>A,zone_transition_confirmed
+observed_zone_transition,140,B,113,142,14.2,A,101,142,ordered_exclusive_road_arms,1,straight,31,counted,183,Car,0.269811,0.030305,0.999963,15,0.270327,0.999989,B>A,zone_transition_confirmed
+observed_zone_transition,147,B,96,149,14.9,A,96,149,ordered_exclusive_road_arms,1,straight,54,counted,173,Car,0.402533,0.035434,0.99994,27,0.403348,0.999982,B>A,zone_transition_confirmed
+observed_zone_transition,357,B,293,359,35.9,A,293,359,ordered_exclusive_road_arms,1,straight,64,counted,503,Car,0.382619,0.037036,0.999831,30,0.383368,1.0,B>A,zone_transition_confirmed
+observed_zone_transition,507,B,472,509,50.9,A,472,509,ordered_exclusive_road_arms,1,straight,38,counted,897,Car,0.270977,0.023527,0.999977,19,0.271617,0.999962,B>A,zone_transition_confirmed
+observed_zone_transition,536,B,505,538,53.8,A,505,538,ordered_exclusive_road_arms,1,straight,32,counted,951,Car,0.271411,0.026095,0.999892,16,0.272064,0.999998,B>A,zone_transition_confirmed
+observed_zone_transition,551,A,529,553,55.3,B,521,553,ordered_exclusive_road_arms,2,straight,33,counted,979,Car,0.276543,0.019001,0.999428,12,0.277798,0.999981,A>B,zone_transition_confirmed
+observed_zone_transition,559,B,527,561,56.1,A,527,561,ordered_exclusive_road_arms,1,straight,34,counted,993,Car,0.291984,0.028459,0.999999,17,0.292717,0.999208,B>A,zone_transition_confirmed
+observed_zone_transition,585,A,563,587,58.7,B,563,587,ordered_exclusive_road_arms,2,straight,25,counted,1038,Car,0.327936,0.018375,0.999457,12,0.32896,0.999998,A>B,zone_transition_confirmed

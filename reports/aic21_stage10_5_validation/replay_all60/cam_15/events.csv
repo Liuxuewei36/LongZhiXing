@@ -1,0 +1,10 @@
+﻿completion,destination_zone_frame,entry_arm,entry_zone_frame,event_frame,event_seconds,exit_arm,first_frame,last_frame,match_method,moi_id,movement,observations,status,track_id,vehicle_class,zone_center_displacement,zone_destination_progress,zone_direction_cosine,zone_moving_windows,zone_net_displacement,zone_outward_cosine,zone_sequence,zone_status
+observed_zone_transition,108,B,65,110,11.0,A,65,110,ordered_exclusive_road_arms,2,straight,46,counted,71,Car,0.494154,0.009623,0.998491,23,0.497455,0.999655,B>A,zone_transition_confirmed
+observed_zone_transition,155,B,111,157,15.7,A,111,157,ordered_exclusive_road_arms,2,straight,47,counted,111,Car,0.495374,0.009012,0.998181,23,0.498701,0.999999,B>A,zone_transition_confirmed
+observed_zone_transition,169,B,141,171,17.1,A,141,171,ordered_exclusive_road_arms,2,straight,31,counted,155,Car,0.435714,0.017581,0.999777,15,0.440124,0.999353,B>A,zone_transition_confirmed
+observed_zone_transition,186,A,138,188,18.8,B,138,188,ordered_exclusive_road_arms,1,straight,49,counted,152,Car,0.387048,0.032743,0.999484,25,0.393679,0.999941,A>B,zone_transition_confirmed
+observed_zone_transition,501,A,472,503,50.3,B,472,503,ordered_exclusive_road_arms,1,straight,32,counted,661,Car,0.285371,0.028525,0.999773,16,0.289695,0.999912,A>B,zone_transition_confirmed
+observed_zone_transition,515,B,482,517,51.7,A,482,517,ordered_exclusive_road_arms,2,straight,36,counted,672,Car,0.443524,0.013683,0.999635,17,0.448264,0.999467,B>A,zone_transition_confirmed
+observed_zone_transition,545,A,468,547,54.7,B,411,547,ordered_exclusive_road_arms,1,straight,134,counted,554,Car,0.435769,0.025108,0.999062,37,0.444424,0.999992,A>B,zone_transition_confirmed
+observed_zone_transition,595,B,553,597,59.7,A,553,597,ordered_exclusive_road_arms,2,straight,41,counted,843,Car,0.498886,0.012479,0.998409,21,0.502143,0.998647,B>A,zone_transition_confirmed
+observed_zone_transition,596,A,557,598,59.8,B,555,598,ordered_exclusive_road_arms,1,straight,43,counted,849,Car,0.285713,0.01146,1.0,21,0.288825,0.99992,A>B,zone_transition_confirmed

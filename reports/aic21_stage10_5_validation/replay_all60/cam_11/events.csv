@@ -1,0 +1,17 @@
+﻿center_displacement,completion,destination_zone_frame,entry_arm,entry_zone_frame,event_frame,event_seconds,exit_arm,first_frame,inter_arm_observations,last_frame,match_method,moi_id,movement,moving_windows,net_displacement,observations,status,suspicious_jump,terminal_displacement,track_id,vehicle_class,zone_center_displacement,zone_destination_progress,zone_direction_cosine,zone_moving_windows,zone_net_displacement,zone_outward_cosine,zone_sequence,zone_status
+,observed_zone_transition,13,IN,0,15,1.5,S,0,,15,ordered_exclusive_road_arms,2,straight,,,16,counted,,,1,Car,0.11951,0.04731,0.911506,8,0.14868,0.989271,IN>S,zone_transition_confirmed
+,observed_zone_transition,32,IN,0,34,3.4,S,0,,34,ordered_exclusive_road_arms,2,straight,,,35,counted,,,3,Car,0.168913,0.04416,0.951908,15,0.207724,0.970315,IN>S,zone_transition_confirmed
+,observed_zone_transition,61,IN,6,63,6.3,S,6,,63,ordered_exclusive_road_arms,2,straight,,,58,counted,,,17,Car,0.205664,0.045353,0.963073,20,0.252399,0.972143,IN>S,zone_transition_confirmed
+0.166754,inferred_image_edge_exit,,IN,,96,9.6,S,48,8,65,zone_roi_fallback:matched_road_arms,2,straight,6,0.19011,18,counted,False,0.094413,83,Car,,,,,,,IN,waiting_destination
+,observed_zone_transition,118,IN,38,120,12.0,R,36,,120,ordered_exclusive_road_arms,1,right,,,85,counted,,,55,Car,0.260685,0.018761,0.99655,36,0.272601,0.912548,IN>R,zone_transition_confirmed
+,observed_zone_transition,140,IN,92,142,14.2,S,92,,142,ordered_exclusive_road_arms,2,straight,,,51,counted,,,179,Car,0.202306,0.046594,0.960961,22,0.239665,0.958644,IN>S,zone_transition_confirmed
+,observed_zone_transition,151,IN,128,153,15.3,S,128,,153,ordered_exclusive_road_arms,2,straight,,,26,counted,,,235,Car,0.147549,0.042044,0.9393,12,0.183551,0.969508,IN>S,zone_transition_confirmed
+,observed_zone_transition,165,IN,135,167,16.7,S,135,,167,ordered_exclusive_road_arms,2,straight,,,33,counted,,,244,Car,0.185929,0.050156,0.926751,14,0.220034,0.969129,IN>S,zone_transition_confirmed
+,observed_zone_transition,185,IN,136,187,18.7,S,136,,187,ordered_exclusive_road_arms,2,straight,,,52,counted,,,248,Car,0.22833,0.059929,0.928352,23,0.264563,0.99036,IN>S,zone_transition_confirmed
+,observed_zone_transition,282,IN,272,284,28.4,S,272,,284,ordered_exclusive_road_arms,2,straight,,,13,counted,,,493,Truck,0.161528,0.061777,0.724426,6,0.186691,0.999016,IN>S,zone_transition_confirmed
+,observed_zone_transition,293,IN,269,295,29.5,S,269,,295,ordered_exclusive_road_arms,2,straight,,,26,counted,,,489,Car,0.169287,0.054498,0.952547,12,0.207071,0.96048,IN>S,zone_transition_confirmed
+,observed_zone_transition,303,IN,262,305,30.5,S,262,,305,ordered_exclusive_road_arms,2,straight,,,43,counted,,,485,Truck,0.219679,0.054778,0.780757,14,0.274261,0.99586,IN>S,zone_transition_confirmed
+,observed_zone_transition,306,IN,243,308,30.8,S,224,,308,ordered_exclusive_road_arms,2,straight,,,84,counted,,,432,Car,0.213312,0.056461,0.962015,22,0.257898,0.976142,IN>S,zone_transition_confirmed
+0.131021,inferred_image_edge_exit,,IN,,322,32.2,S,273,5,291,zone_roi_fallback:matched_road_arms,2,straight,3,0.165068,15,counted,False,0.053113,495,Truck,,,,,,,IN,waiting_destination
+,observed_zone_transition,345,IN,287,347,34.7,S,255,,347,ordered_exclusive_road_arms,2,straight,,,91,counted,,,470,Truck,0.218366,0.052973,0.802846,12,0.309477,0.980981,IN>S,zone_transition_confirmed
+,observed_zone_transition,431,IN,365,433,43.3,S,349,,433,ordered_exclusive_road_arms,2,straight,,,85,counted,,,588,Car,0.210303,0.046851,0.956237,21,0.257854,0.965448,IN>S,zone_transition_confirmed

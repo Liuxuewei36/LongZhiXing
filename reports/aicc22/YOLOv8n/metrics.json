@@ -1,0 +1,29 @@
+{
+  "model": "YOLOv8n",
+  "weights": "project COCO baseline",
+  "annotation": "C:\\Users\\82715\\OneDrive\\Desktop\\国科大\\秋季学期\\分布式多媒体\\作业\\龙之星计划\\data\\real\\AICC22-Custom\\AICC22-Custom_GroundTruth.json",
+  "frames": 198,
+  "first_source_frame": 1,
+  "classes": [
+    2,
+    5,
+    7
+  ],
+  "conf": 0.25,
+  "tp": 1193,
+  "fp": 459,
+  "fn": 1246,
+  "precision_pct": 72.21549636803874,
+  "recall_pct": 48.91348913489135,
+  "ap50_pct": 48.23452445703887,
+  "idtp": 1166,
+  "idfp": 538,
+  "idfn": 1273,
+  "idf1_pct": 56.28771421675115,
+  "mean_ms": 65.59784141413591,
+  "p95_ms": 80.29330500007744,
+  "max_ms": 91.93880000020727,
+  "latency_scope": "resize + detection at .001 + ByteTrack + device sync; excludes decode, GT evaluation, overlay and video encoding",
+  "count_error_pct": null,
+  "scope": "class-agnostic on supplied labels; label coverage uncertain; not the project lane tracker"
+}

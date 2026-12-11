@@ -1,0 +1,27 @@
+{
+  "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+  "schema_version": 1,
+  "weights_name": "yolov8n.pt",
+  "weights_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "hardware_device": "cuda:0",
+  "half": true,
+  "torch_version": "2.8.0+cu128",
+  "ultralytics_version": "8.3.221",
+  "opencv_version": "4.11.0",
+  "imgsz": 640,
+  "max_width": 1920,
+  "classes": [
+    2,
+    5,
+    7
+  ],
+  "track_high": 0.25,
+  "track_low": 0.1,
+  "track_buffer": 30,
+  "match_thresh": 0.8,
+  "min_points": 12,
+  "min_travel": 0.035,
+  "max_gap_seconds": 1.0,
+  "max_frames": 0,
+  "warmup": 5
+}

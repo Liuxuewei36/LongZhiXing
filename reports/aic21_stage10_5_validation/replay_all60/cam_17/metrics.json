@@ -1,0 +1,53 @@
+{
+  "video": "cam_17.mp4",
+  "split": "train",
+  "camera": 17,
+  "fps": 10.0,
+  "zones": 2,
+  "target_mois": 2,
+  "frames": 600,
+  "counts": {
+    "left": {
+      "Car": 0,
+      "Truck": 0
+    },
+    "straight": {
+      "Car": 13,
+      "Truck": 0
+    },
+    "right": {
+      "Car": 0,
+      "Truck": 0
+    }
+  },
+  "total": 13,
+  "checkpoint_counts": {
+    "left": 0,
+    "straight": 0,
+    "right": 0
+  },
+  "zone_transition_counts": {
+    "left": 0,
+    "straight": 13,
+    "right": 0
+  },
+  "roi_exit_or_edge_total": 0,
+  "status": {
+    "insufficient_track_quality": 12,
+    "never_in_roi": 75,
+    "counted": 13,
+    "stationary_or_jitter": 8,
+    "unknown_entry_or_exit_arm": 1,
+    "right_censored_at_end": 7
+  },
+  "completion_types": {
+    "observed_zone_transition": 13
+  },
+  "moi_counts": {
+    "2": 7,
+    "1": 6
+  },
+  "reappeared_after_resolution": 0,
+  "lost_grace_frames": 31,
+  "topology_mode": "road_arms_zone_transition"
+}

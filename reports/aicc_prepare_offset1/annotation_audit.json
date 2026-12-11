@@ -1,0 +1,17 @@
+{
+  "annotated_frames": 198,
+  "first_source_frame": 3,
+  "last_source_frame": 200,
+  "tracks": 25,
+  "boxes": 2439,
+  "max_xy": [
+    1265.0,
+    720.0
+  ],
+  "category": "vehicle (no per-object class label)",
+  "comparison": {
+    "json_only_boxes": 1254,
+    "txt_only_boxes": 0,
+    "common_boxes": 1185
+  }
+}

@@ -1,0 +1,1654 @@
+{
+  "selected_videos": 31,
+  "completed_videos": 31,
+  "failures": [],
+  "frames": 185446,
+  "tracks": 35652,
+  "candidate_tracks": 14668,
+  "results": [
+    {
+      "video_id": 1,
+      "video": "cam_1.mp4",
+      "camera": 1,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 80149965,
+      "path": "Dataset_A\\cam_1.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 80149965,
+        "mtime_ns": 1578353282000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 530,
+      "candidate_tracks": 244,
+      "observations": 12083,
+      "elapsed_seconds": 93.012,
+      "extraction_fps": 32.254,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_1.json.gz",
+      "preview_file": "previews\\cam_1.jpg",
+      "quality_flags": {
+        "short_track": 255,
+        "small_net_displacement": 261,
+        "large_temporal_gap": 9
+      }
+    },
+    {
+      "video_id": 2,
+      "video": "cam_1_dawn.mp4",
+      "camera": 1,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 47935243,
+      "path": "Dataset_A\\cam_1_dawn.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 47935243,
+        "mtime_ns": 1578353594000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 241,
+      "candidate_tracks": 130,
+      "observations": 6907,
+      "elapsed_seconds": 77.121,
+      "extraction_fps": 38.9,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_1_dawn.json.gz",
+      "preview_file": "previews\\cam_1_dawn.jpg",
+      "quality_flags": {
+        "small_net_displacement": 99,
+        "large_temporal_gap": 5,
+        "short_track": 86
+      }
+    },
+    {
+      "video_id": 3,
+      "video": "cam_1_rain.mp4",
+      "camera": 1,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 2961,
+      "size_bytes": 61152945,
+      "path": "Dataset_A\\cam_1_rain.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 61152945,
+        "mtime_ns": 1578353620000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 2961,
+      "full_video": true,
+      "track_ids": 286,
+      "candidate_tracks": 141,
+      "observations": 7527,
+      "elapsed_seconds": 77.995,
+      "extraction_fps": 37.964,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_1_rain.json.gz",
+      "preview_file": "previews\\cam_1_rain.jpg",
+      "quality_flags": {
+        "short_track": 130,
+        "small_net_displacement": 125,
+        "large_temporal_gap": 4
+      }
+    },
+    {
+      "video_id": 4,
+      "video": "cam_2.mp4",
+      "camera": 2,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 18000,
+      "size_bytes": 351389905,
+      "path": "Dataset_A\\cam_2.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 351389905,
+        "mtime_ns": 1578353636000000000
+      },
+      "original_size": [
+        1280,
+        720
+      ],
+      "processed_size": [
+        1280,
+        720
+      ],
+      "processed_frames": 18000,
+      "full_video": true,
+      "track_ids": 2308,
+      "candidate_tracks": 1348,
+      "observations": 59877,
+      "elapsed_seconds": 488.782,
+      "extraction_fps": 36.826,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_2.json.gz",
+      "preview_file": "previews\\cam_2.jpg",
+      "quality_flags": {
+        "short_track": 946,
+        "small_net_displacement": 846,
+        "large_temporal_gap": 33
+      }
+    },
+    {
+      "video_id": 5,
+      "video": "cam_2_rain.mp4",
+      "camera": 2,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 45829727,
+      "path": "Dataset_A\\cam_2_rain.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 45829727,
+        "mtime_ns": 1578353740000000000
+      },
+      "original_size": [
+        1280,
+        720
+      ],
+      "processed_size": [
+        1280,
+        720
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 191,
+      "candidate_tracks": 73,
+      "observations": 2277,
+      "elapsed_seconds": 72.644,
+      "extraction_fps": 41.297,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_2_rain.json.gz",
+      "preview_file": "previews\\cam_2_rain.jpg",
+      "quality_flags": {
+        "short_track": 116,
+        "small_net_displacement": 99,
+        "large_temporal_gap": 1
+      }
+    },
+    {
+      "video_id": 6,
+      "video": "cam_3.mp4",
+      "camera": 3,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 18000,
+      "size_bytes": 241985291,
+      "path": "Dataset_A\\cam_3.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 241985291,
+        "mtime_ns": 1578419186000000000
+      },
+      "original_size": [
+        1280,
+        720
+      ],
+      "processed_size": [
+        1280,
+        720
+      ],
+      "processed_frames": 18000,
+      "full_video": true,
+      "track_ids": 1700,
+      "candidate_tracks": 488,
+      "observations": 76144,
+      "elapsed_seconds": 534.994,
+      "extraction_fps": 33.645,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_3.json.gz",
+      "preview_file": "previews\\cam_3.jpg",
+      "quality_flags": {
+        "short_track": 1089,
+        "small_net_displacement": 1066,
+        "large_temporal_gap": 63
+      }
+    },
+    {
+      "video_id": 7,
+      "video": "cam_3_rain.mp4",
+      "camera": 3,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 33051116,
+      "path": "Dataset_A\\cam_3_rain.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 33051116,
+        "mtime_ns": 1578353750000000000
+      },
+      "original_size": [
+        1280,
+        720
+      ],
+      "processed_size": [
+        1280,
+        720
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 228,
+      "candidate_tracks": 82,
+      "observations": 6241,
+      "elapsed_seconds": 77.584,
+      "extraction_fps": 38.668,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_3_rain.json.gz",
+      "preview_file": "previews\\cam_3_rain.jpg",
+      "quality_flags": {
+        "short_track": 124,
+        "small_net_displacement": 125,
+        "large_temporal_gap": 10
+      }
+    },
+    {
+      "video_id": 8,
+      "video": "cam_4.mp4",
+      "camera": 4,
+      "split": "val",
+      "fps": 15.0,
+      "expected_frames": 27000,
+      "size_bytes": 421260715,
+      "path": "Dataset_A\\cam_4.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 421260715,
+        "mtime_ns": 1578353780000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 27000,
+      "full_video": true,
+      "track_ids": 4776,
+      "candidate_tracks": 2261,
+      "observations": 397972,
+      "elapsed_seconds": 1134.823,
+      "extraction_fps": 23.792,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_4.json.gz",
+      "preview_file": "previews\\cam_4.jpg",
+      "quality_flags": {
+        "small_net_displacement": 2382,
+        "short_track": 1531,
+        "large_temporal_gap": 50
+      }
+    },
+    {
+      "video_id": 9,
+      "video": "cam_4_dawn.mp4",
+      "camera": 4,
+      "split": "val",
+      "fps": 15.0,
+      "expected_frames": 4500,
+      "size_bytes": 57158388,
+      "path": "Dataset_A\\cam_4_dawn.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 57158388,
+        "mtime_ns": 1578419326000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 4500,
+      "full_video": true,
+      "track_ids": 557,
+      "candidate_tracks": 252,
+      "observations": 47537,
+      "elapsed_seconds": 144.865,
+      "extraction_fps": 31.063,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_4_dawn.json.gz",
+      "preview_file": "previews\\cam_4_dawn.jpg",
+      "quality_flags": {
+        "small_net_displacement": 265,
+        "short_track": 224,
+        "large_temporal_gap": 2
+      }
+    },
+    {
+      "video_id": 10,
+      "video": "cam_4_rain.mp4",
+      "camera": 4,
+      "split": "val",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 48625397,
+      "path": "Dataset_A\\cam_4_rain.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 48625397,
+        "mtime_ns": 1578353800000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 647,
+      "candidate_tracks": 223,
+      "observations": 29840,
+      "elapsed_seconds": 108.213,
+      "extraction_fps": 27.723,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_4_rain.json.gz",
+      "preview_file": "previews\\cam_4_rain.jpg",
+      "quality_flags": {
+        "short_track": 311,
+        "small_net_displacement": 390,
+        "large_temporal_gap": 12
+      }
+    },
+    {
+      "video_id": 11,
+      "video": "cam_5.mp4",
+      "camera": 5,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 18000,
+      "size_bytes": 427687886,
+      "path": "Dataset_A\\cam_5.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 427687886,
+        "mtime_ns": 1578353814000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 18000,
+      "full_video": true,
+      "track_ids": 4461,
+      "candidate_tracks": 2224,
+      "observations": 252887,
+      "elapsed_seconds": 897.093,
+      "extraction_fps": 20.065,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_5.json.gz",
+      "preview_file": "previews\\cam_5.jpg",
+      "quality_flags": {
+        "small_net_displacement": 1982,
+        "short_track": 1428,
+        "large_temporal_gap": 60
+      }
+    },
+    {
+      "video_id": 12,
+      "video": "cam_5_dawn.mp4",
+      "camera": 5,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 39280846,
+      "path": "Dataset_A\\cam_5_dawn.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 39280846,
+        "mtime_ns": 1578353836000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 353,
+      "candidate_tracks": 196,
+      "observations": 26122,
+      "elapsed_seconds": 120.771,
+      "extraction_fps": 24.84,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_5_dawn.json.gz",
+      "preview_file": "previews\\cam_5_dawn.jpg",
+      "quality_flags": {
+        "small_net_displacement": 136,
+        "short_track": 107,
+        "large_temporal_gap": 12
+      }
+    },
+    {
+      "video_id": 13,
+      "video": "cam_5_rain.mp4",
+      "camera": 5,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 56259975,
+      "path": "Dataset_A\\cam_5_rain.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 56259975,
+        "mtime_ns": 1578353850000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 530,
+      "candidate_tracks": 274,
+      "observations": 31496,
+      "elapsed_seconds": 129.313,
+      "extraction_fps": 23.2,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_5_rain.json.gz",
+      "preview_file": "previews\\cam_5_rain.jpg",
+      "quality_flags": {
+        "small_net_displacement": 221,
+        "short_track": 166,
+        "large_temporal_gap": 5
+      }
+    },
+    {
+      "video_id": 14,
+      "video": "cam_6.mp4",
+      "camera": 6,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 18000,
+      "size_bytes": 387309808,
+      "path": "Dataset_A\\cam_6.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 387309808,
+        "mtime_ns": 1578353874000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 18000,
+      "full_video": true,
+      "track_ids": 2934,
+      "candidate_tracks": 1492,
+      "observations": 234585,
+      "elapsed_seconds": 765.273,
+      "extraction_fps": 23.521,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_6.json.gz",
+      "preview_file": "previews\\cam_6.jpg",
+      "quality_flags": {
+        "short_track": 903,
+        "small_net_displacement": 1332,
+        "large_temporal_gap": 49
+      }
+    },
+    {
+      "video_id": 15,
+      "video": "cam_6_snow.mp4",
+      "camera": 6,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 63736634,
+      "path": "Dataset_A\\cam_6_snow.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 63736634,
+        "mtime_ns": 1578353886000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 147,
+      "candidate_tracks": 75,
+      "observations": 8919,
+      "elapsed_seconds": 79.859,
+      "extraction_fps": 37.566,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_6_snow.json.gz",
+      "preview_file": "previews\\cam_6_snow.jpg",
+      "quality_flags": {
+        "short_track": 48,
+        "small_net_displacement": 63,
+        "large_temporal_gap": 2
+      }
+    },
+    {
+      "video_id": 16,
+      "video": "cam_7.mp4",
+      "camera": 7,
+      "split": "train",
+      "fps": 8.0,
+      "expected_frames": 14400,
+      "size_bytes": 802489660,
+      "path": "Dataset_A\\cam_7.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 802489660,
+        "mtime_ns": 1578353898000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 14400,
+      "full_video": true,
+      "track_ids": 8696,
+      "candidate_tracks": 2984,
+      "observations": 382022,
+      "elapsed_seconds": 913.444,
+      "extraction_fps": 15.765,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_7.json.gz",
+      "preview_file": "previews\\cam_7.jpg",
+      "quality_flags": {
+        "small_net_displacement": 5304,
+        "short_track": 4589,
+        "large_temporal_gap": 413
+      }
+    },
+    {
+      "video_id": 17,
+      "video": "cam_7_dawn.mp4",
+      "camera": 7,
+      "split": "train",
+      "fps": 8.0,
+      "expected_frames": 2400,
+      "size_bytes": 81101096,
+      "path": "Dataset_A\\cam_7_dawn.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 81101096,
+        "mtime_ns": 1578353912000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 2400,
+      "full_video": true,
+      "track_ids": 726,
+      "candidate_tracks": 267,
+      "observations": 37172,
+      "elapsed_seconds": 109.59,
+      "extraction_fps": 21.9,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_7_dawn.json.gz",
+      "preview_file": "previews\\cam_7_dawn.jpg",
+      "quality_flags": {
+        "small_net_displacement": 430,
+        "short_track": 382,
+        "large_temporal_gap": 18
+      }
+    },
+    {
+      "video_id": 18,
+      "video": "cam_7_rain.mp4",
+      "camera": 7,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 103681082,
+      "path": "Dataset_A\\cam_7_rain.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 103681082,
+        "mtime_ns": 1578353926000000000
+      },
+      "original_size": [
+        1280,
+        960
+      ],
+      "processed_size": [
+        1280,
+        960
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 994,
+      "candidate_tracks": 341,
+      "observations": 42809,
+      "elapsed_seconds": 131.27,
+      "extraction_fps": 22.854,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_7_rain.json.gz",
+      "preview_file": "previews\\cam_7_rain.jpg",
+      "quality_flags": {
+        "small_net_displacement": 615,
+        "large_temporal_gap": 32,
+        "short_track": 502
+      }
+    },
+    {
+      "video_id": 19,
+      "video": "cam_8.mp4",
+      "camera": 8,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 162994725,
+      "path": "Dataset_A\\cam_8.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 162994725,
+        "mtime_ns": 1578353940000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 333,
+      "candidate_tracks": 171,
+      "observations": 10956,
+      "elapsed_seconds": 98.471,
+      "extraction_fps": 30.466,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_8.json.gz",
+      "preview_file": "previews\\cam_8.jpg",
+      "quality_flags": {
+        "short_track": 125,
+        "small_net_displacement": 116,
+        "large_temporal_gap": 2
+      }
+    },
+    {
+      "video_id": 20,
+      "video": "cam_9.mp4",
+      "camera": 9,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 175517913,
+      "path": "Dataset_A\\cam_9.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 175517913,
+        "mtime_ns": 1578353950000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 362,
+      "candidate_tracks": 123,
+      "observations": 36569,
+      "elapsed_seconds": 134.744,
+      "extraction_fps": 22.264,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_9.json.gz",
+      "preview_file": "previews\\cam_9.jpg",
+      "quality_flags": {
+        "small_net_displacement": 216,
+        "large_temporal_gap": 18,
+        "short_track": 123
+      }
+    },
+    {
+      "video_id": 21,
+      "video": "cam_10.mp4",
+      "camera": 10,
+      "split": "val",
+      "fps": 10.0,
+      "expected_frames": 2111,
+      "size_bytes": 177361619,
+      "path": "Dataset_A\\cam_10.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 177361619,
+        "mtime_ns": 1578353964000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 2111,
+      "full_video": true,
+      "track_ids": 477,
+      "candidate_tracks": 159,
+      "observations": 22387,
+      "elapsed_seconds": 85.938,
+      "extraction_fps": 24.564,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_10.json.gz",
+      "preview_file": "previews\\cam_10.jpg",
+      "quality_flags": {
+        "short_track": 208,
+        "small_net_displacement": 300,
+        "large_temporal_gap": 10
+      }
+    },
+    {
+      "video_id": 22,
+      "video": "cam_11.mp4",
+      "camera": 11,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 2111,
+      "size_bytes": 125932389,
+      "path": "Dataset_A\\cam_11.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 125932389,
+        "mtime_ns": 1578353974000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 2111,
+      "full_video": true,
+      "track_ids": 355,
+      "candidate_tracks": 172,
+      "observations": 18319,
+      "elapsed_seconds": 83.358,
+      "extraction_fps": 25.325,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_11.json.gz",
+      "preview_file": "previews\\cam_11.jpg",
+      "quality_flags": {
+        "short_track": 144,
+        "small_net_displacement": 165,
+        "large_temporal_gap": 2
+      }
+    },
+    {
+      "video_id": 23,
+      "video": "cam_12.mp4",
+      "camera": 12,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 1997,
+      "size_bytes": 93006495,
+      "path": "Dataset_A\\cam_12.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 93006495,
+        "mtime_ns": 1578353984000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 1997,
+      "full_video": true,
+      "track_ids": 273,
+      "candidate_tracks": 114,
+      "observations": 12637,
+      "elapsed_seconds": 70.647,
+      "extraction_fps": 28.267,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_12.json.gz",
+      "preview_file": "previews\\cam_12.jpg",
+      "quality_flags": {
+        "large_temporal_gap": 2,
+        "short_track": 123,
+        "small_net_displacement": 135
+      }
+    },
+    {
+      "video_id": 24,
+      "video": "cam_13.mp4",
+      "camera": 13,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 1966,
+      "size_bytes": 158696718,
+      "path": "Dataset_A\\cam_13.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 158696718,
+        "mtime_ns": 1578353994000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 1966,
+      "full_video": true,
+      "track_ids": 232,
+      "candidate_tracks": 87,
+      "observations": 5933,
+      "elapsed_seconds": 56.263,
+      "extraction_fps": 34.943,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_13.json.gz",
+      "preview_file": "previews\\cam_13.jpg",
+      "quality_flags": {
+        "short_track": 136,
+        "small_net_displacement": 96,
+        "large_temporal_gap": 4
+      }
+    },
+    {
+      "video_id": 25,
+      "video": "cam_14.mp4",
+      "camera": 14,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 231301481,
+      "path": "Dataset_A\\cam_14.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 231301481,
+        "mtime_ns": 1578354004000000000
+      },
+      "original_size": [
+        2560,
+        1920
+      ],
+      "processed_size": [
+        1920,
+        1440
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 106,
+      "candidate_tracks": 62,
+      "observations": 14648,
+      "elapsed_seconds": 228.883,
+      "extraction_fps": 13.107,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_14.json.gz",
+      "preview_file": "previews\\cam_14.jpg",
+      "quality_flags": {
+        "short_track": 33,
+        "small_net_displacement": 33,
+        "large_temporal_gap": 2
+      }
+    },
+    {
+      "video_id": 26,
+      "video": "cam_15.mp4",
+      "camera": 15,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 255163787,
+      "path": "Dataset_A\\cam_15.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 255163787,
+        "mtime_ns": 1578354012000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 766,
+      "candidate_tracks": 235,
+      "observations": 40094,
+      "elapsed_seconds": 146.906,
+      "extraction_fps": 20.421,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_15.json.gz",
+      "preview_file": "previews\\cam_15.jpg",
+      "quality_flags": {
+        "small_net_displacement": 500,
+        "short_track": 331,
+        "large_temporal_gap": 27
+      }
+    },
+    {
+      "video_id": 27,
+      "video": "cam_16.mp4",
+      "camera": 16,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 166275479,
+      "path": "Dataset_A\\cam_16.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 166275479,
+        "mtime_ns": 1578354022000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 249,
+      "candidate_tracks": 39,
+      "observations": 28989,
+      "elapsed_seconds": 118.486,
+      "extraction_fps": 25.319,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_16.json.gz",
+      "preview_file": "previews\\cam_16.jpg",
+      "quality_flags": {
+        "small_net_displacement": 208,
+        "short_track": 104,
+        "large_temporal_gap": 6
+      }
+    },
+    {
+      "video_id": 28,
+      "video": "cam_17.mp4",
+      "camera": 17,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 187911585,
+      "path": "Dataset_A\\cam_17.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 187911585,
+        "mtime_ns": 1578354032000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 409,
+      "candidate_tracks": 77,
+      "observations": 36808,
+      "elapsed_seconds": 124.511,
+      "extraction_fps": 24.094,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_17.json.gz",
+      "preview_file": "previews\\cam_17.jpg",
+      "quality_flags": {
+        "small_net_displacement": 324,
+        "short_track": 160,
+        "large_temporal_gap": 9
+      }
+    },
+    {
+      "video_id": 29,
+      "video": "cam_18.mp4",
+      "camera": 18,
+      "split": "val",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 179024713,
+      "path": "Dataset_A\\cam_18.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 179024713,
+        "mtime_ns": 1578354042000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 569,
+      "candidate_tracks": 79,
+      "observations": 46901,
+      "elapsed_seconds": 136.067,
+      "extraction_fps": 22.048,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_18.json.gz",
+      "preview_file": "previews\\cam_18.jpg",
+      "quality_flags": {
+        "small_net_displacement": 477,
+        "short_track": 363,
+        "large_temporal_gap": 5
+      }
+    },
+    {
+      "video_id": 30,
+      "video": "cam_19.mp4",
+      "camera": 19,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 221479998,
+      "path": "Dataset_A\\cam_19.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 221479998,
+        "mtime_ns": 1578354052000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 619,
+      "candidate_tracks": 82,
+      "observations": 50458,
+      "elapsed_seconds": 154.18,
+      "extraction_fps": 19.458,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_19.json.gz",
+      "preview_file": "previews\\cam_19.jpg",
+      "quality_flags": {
+        "short_track": 395,
+        "small_net_displacement": 528,
+        "large_temporal_gap": 6
+      }
+    },
+    {
+      "video_id": 31,
+      "video": "cam_20.mp4",
+      "camera": 20,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 255588744,
+      "path": "Dataset_A\\cam_20.mp4",
+      "signature": "ec2187f722b7f8870f4cd09c970a7afb5c8cbd13399a61e7943f4fbc65561f4f",
+      "source_stamp": {
+        "size_bytes": 255588744,
+        "mtime_ns": 1578354062000000000
+      },
+      "original_size": [
+        1920,
+        1080
+      ],
+      "processed_size": [
+        1920,
+        1080
+      ],
+      "processed_frames": 3000,
+      "full_video": true,
+      "track_ids": 597,
+      "candidate_tracks": 173,
+      "observations": 31967,
+      "elapsed_seconds": 132.306,
+      "extraction_fps": 22.675,
+      "model": "yolov8n.pt",
+      "hardware": {
+        "device": "cuda:0",
+        "half": true,
+        "imgsz": 640,
+        "cpu_threads": 4,
+        "backend": "pytorch",
+        "platform": "Windows-10-10.0.26200-SP0",
+        "postprocess": "native",
+        "stage_synchronization": false,
+        "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+        "torch": "2.8.0+cu128",
+        "mps_available": false,
+        "cuda_available": true,
+        "fallback_reason": null
+      },
+      "trajectory_file": "trajectories\\cam_20.json.gz",
+      "preview_file": "previews\\cam_20.jpg",
+      "quality_flags": {
+        "large_temporal_gap": 14,
+        "small_net_displacement": 404,
+        "short_track": 260
+      }
+    }
+  ],
+  "scope": "Predicted tracks, not unique physical vehicles or count/turn GT."
+}

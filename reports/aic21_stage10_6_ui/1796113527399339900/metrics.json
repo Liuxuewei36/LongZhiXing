@@ -1,0 +1,336 @@
+{
+  "scope": "Stage 10.6 causal known-camera MOI; zone transitions and constrained ROI fallback; includes separate auxiliary passages when configured; predicted counts, not GT or official score; no physical lane IDs; delayed lost-track resolution, no EOF flush",
+  "video": "C:\\Users\\82715\\OneDrive\\Desktop\\龙之星计划\\data\\AIC21_Track1_Vehicle_Counting\\Dataset_A\\cam_6.mp4",
+  "recognition": {
+    "status": "recognized",
+    "camera": 6,
+    "inliers": 878,
+    "inlier_ratio": 0.9921,
+    "coverage": 0.9077,
+    "cells": 12,
+    "shift": 6e-05,
+    "valid": true,
+    "homography": [
+      [
+        0.9998395461932633,
+        -2.9495108788081758e-05,
+        2.876746365960062e-05
+      ],
+      [
+        1.1164677581218628e-05,
+        0.9998607720700974,
+        -6.6672074770820955e-06
+      ],
+      [
+        -0.00011279049986553733,
+        -0.0001008377537020389,
+        1.0
+      ]
+    ],
+    "candidates": [
+      {
+        "camera": 6,
+        "inliers": 878,
+        "inlier_ratio": 0.9921,
+        "coverage": 0.9077,
+        "cells": 12,
+        "shift": 6e-05,
+        "valid": true,
+        "homography": [
+          [
+            0.9998395461932633,
+            -2.9495108788081758e-05,
+            2.876746365960062e-05
+          ],
+          [
+            1.1164677581218628e-05,
+            0.9998607720700974,
+            -6.6672074770820955e-06
+          ],
+          [
+            -0.00011279049986553733,
+            -0.0001008377537020389,
+            1.0
+          ]
+        ]
+      }
+    ],
+    "agreeing_frames": 3,
+    "frames": [
+      {
+        "status": "recognized",
+        "camera": 6,
+        "inliers": 878,
+        "inlier_ratio": 0.9921,
+        "coverage": 0.9077,
+        "cells": 12,
+        "shift": 6e-05,
+        "valid": true,
+        "homography": [
+          [
+            0.9998395461932633,
+            -2.9495108788081758e-05,
+            2.876746365960062e-05
+          ],
+          [
+            1.1164677581218628e-05,
+            0.9998607720700974,
+            -6.6672074770820955e-06
+          ],
+          [
+            -0.00011279049986553733,
+            -0.0001008377537020389,
+            1.0
+          ]
+        ],
+        "candidates": [
+          {
+            "camera": 6,
+            "inliers": 878,
+            "inlier_ratio": 0.9921,
+            "coverage": 0.9077,
+            "cells": 12,
+            "shift": 6e-05,
+            "valid": true,
+            "homography": [
+              [
+                0.9998395461932633,
+                -2.9495108788081758e-05,
+                2.876746365960062e-05
+              ],
+              [
+                1.1164677581218628e-05,
+                0.9998607720700974,
+                -6.6672074770820955e-06
+              ],
+              [
+                -0.00011279049986553733,
+                -0.0001008377537020389,
+                1.0
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "status": "recognized",
+        "camera": 6,
+        "inliers": 743,
+        "inlier_ratio": 0.9867,
+        "coverage": 0.9,
+        "cells": 12,
+        "shift": 6e-05,
+        "valid": true,
+        "homography": [
+          [
+            0.9998251148278471,
+            -2.8561476283173792e-05,
+            2.564295684545608e-05
+          ],
+          [
+            -9.146458425606023e-05,
+            0.9998826926962799,
+            6.795272165796352e-05
+          ],
+          [
+            -0.00022105654697445644,
+            2.8574518482580672e-05,
+            1.0
+          ]
+        ],
+        "candidates": [
+          {
+            "camera": 6,
+            "inliers": 743,
+            "inlier_ratio": 0.9867,
+            "coverage": 0.9,
+            "cells": 12,
+            "shift": 6e-05,
+            "valid": true,
+            "homography": [
+              [
+                0.9998251148278471,
+                -2.8561476283173792e-05,
+                2.564295684545608e-05
+              ],
+              [
+                -9.146458425606023e-05,
+                0.9998826926962799,
+                6.795272165796352e-05
+              ],
+              [
+                -0.00022105654697445644,
+                2.8574518482580672e-05,
+                1.0
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "status": "recognized",
+        "camera": 6,
+        "inliers": 624,
+        "inlier_ratio": 0.9556,
+        "coverage": 0.9192,
+        "cells": 11,
+        "shift": 0.0001,
+        "valid": true,
+        "homography": [
+          [
+            1.000146149597513,
+            6.157674844045284e-05,
+            -0.00010915858920799556
+          ],
+          [
+            5.674895529436451e-05,
+            1.0000025482245292,
+            -2.5854528573321726e-05
+          ],
+          [
+            4.361107114639585e-05,
+            2.5906475042638434e-05,
+            1.0
+          ]
+        ],
+        "candidates": [
+          {
+            "camera": 6,
+            "inliers": 624,
+            "inlier_ratio": 0.9556,
+            "coverage": 0.9192,
+            "cells": 11,
+            "shift": 0.0001,
+            "valid": true,
+            "homography": [
+              [
+                1.000146149597513,
+                6.157674844045284e-05,
+                -0.00010915858920799556
+              ],
+              [
+                5.674895529436451e-05,
+                1.0000025482245292,
+                -2.5854528573321726e-05
+              ],
+              [
+                4.361107114639585e-05,
+                2.5906475042638434e-05,
+                1.0
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "match_policy": "zone_transition",
+  "model": "yolov8n.pt",
+  "hardware": {
+    "device": "cuda:0",
+    "half": true,
+    "imgsz": 640,
+    "cpu_threads": 4,
+    "backend": "pytorch",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "postprocess": "native",
+    "stage_synchronization": false,
+    "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+    "torch": "2.8.0+cu128",
+    "mps_available": false,
+    "cuda_available": true,
+    "fallback_reason": null
+  },
+  "fps_source": 10.0,
+  "target_frames": 600,
+  "state": "视频处理完成",
+  "latency_scope": "decode + preprocess + detection + ByteTrack + online counting + device synchronization; drawing/UI excluded",
+  "latency": {
+    "samples": 600,
+    "mean_ms": 49.07463899993066,
+    "p95_ms": 75.40642000749358,
+    "max_ms": 95.52650000841822,
+    "over_100ms": 0
+  },
+  "frames": 600,
+  "counts": {
+    "left": {
+      "Car": 4,
+      "Truck": 0
+    },
+    "straight": {
+      "Car": 12,
+      "Truck": 1
+    },
+    "right": {
+      "Car": 5,
+      "Truck": 0
+    }
+  },
+  "total": 22,
+  "official_moi_total": 22,
+  "auxiliary_total": 0,
+  "official_moi_counts_by_class": {
+    "left": {
+      "Car": 4,
+      "Truck": 0
+    },
+    "straight": {
+      "Car": 12,
+      "Truck": 1
+    },
+    "right": {
+      "Car": 5,
+      "Truck": 0
+    }
+  },
+  "auxiliary_counts": {
+    "left": {
+      "Car": 0,
+      "Truck": 0
+    },
+    "straight": {
+      "Car": 0,
+      "Truck": 0
+    },
+    "right": {
+      "Car": 0,
+      "Truck": 0
+    }
+  },
+  "auxiliary_route_counts": {},
+  "checkpoint_counts": {
+    "left": 0,
+    "straight": 0,
+    "right": 0
+  },
+  "zone_transition_counts": {
+    "left": 4,
+    "straight": 13,
+    "right": 5
+  },
+  "roi_exit_or_edge_total": 0,
+  "status": {
+    "never_in_roi": 26,
+    "counted": 22,
+    "same_arm_or_uturn": 3,
+    "stationary_or_jitter": 9,
+    "insufficient_track_quality": 15,
+    "lost_or_not_completed": 3,
+    "zone_roi_conflict": 2,
+    "unknown_entry_or_exit_arm": 1,
+    "right_censored_at_end": 7
+  },
+  "completion_types": {
+    "observed_zone_transition": 22
+  },
+  "moi_counts": {
+    "1": 4,
+    "9": 4,
+    "8": 13,
+    "7": 1
+  },
+  "reappeared_after_resolution": 0,
+  "lost_grace_frames": 31,
+  "topology_mode": "road_arms_zone_transition"
+}

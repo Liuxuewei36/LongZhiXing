@@ -1,0 +1,947 @@
+{
+  "schema_version": 1,
+  "dataset_root": "C:\\Users\\82715\\OneDrive\\Desktop\\龙之星计划\\data\\AIC21_Track1_Vehicle_Counting",
+  "official_class_description": "1 Car\n2 Truck",
+  "cameras": [
+    {
+      "camera": 1,
+      "split": "train",
+      "roi_file": "ROIs\\cam_1.txt",
+      "roi_pixels": [
+        [
+          1.0,
+          150.0
+        ],
+        [
+          844.0,
+          96.0
+        ],
+        [
+          1277.0,
+          277.0
+        ],
+        [
+          1277.0,
+          750.0
+        ],
+        [
+          2.0,
+          683.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "highway on ramp, off ramp and normal segments\nnormal camera\n\nmovement 1: highway through movement \nmovement 2: highway through movement\nmovement 3: highway on ramp\nmovement 4: highway off ramp\n\nnote:\nmovement 2 only counts the through traffic, not including the merging traffic from movement 3.",
+      "movement_description_file": "movement_description\\cam_1.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_1.jpg"
+    },
+    {
+      "camera": 2,
+      "split": "train",
+      "roi_file": "ROIs\\cam_2.txt",
+      "roi_pixels": [
+        [
+          1.0,
+          26.0
+        ],
+        [
+          751.0,
+          24.0
+        ],
+        [
+          1277.0,
+          149.0
+        ],
+        [
+          1278.0,
+          718.0
+        ],
+        [
+          2.0,
+          717.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "highway on ramp, off ramp and normal segments\nlong range PTZ camera\n\nmovement 1: highway through movement \nmovement 2: highway through movement\nmovement 3: highway off ramp\nmovement 4: highway on ramp",
+      "movement_description_file": "movement_description\\cam_2.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_2.jpg"
+    },
+    {
+      "camera": 3,
+      "split": "train",
+      "roi_file": "ROIs\\cam_3.txt",
+      "roi_pixels": [
+        [
+          1.0,
+          191.0
+        ],
+        [
+          1279.0,
+          86.0
+        ],
+        [
+          1278.0,
+          623.0
+        ],
+        [
+          1.0,
+          629.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "highway on ramp, off ramp and normal segments\nlong range PTZ camera\n\nmovement 1: highway through movement \nmovement 2: highway through movement\nmovement 3: highway off ramp\nmovement 4: highway on ramp\n\nnote:\nmovement 2 only counts the through traffic, not including the merging traffic from movement 4.",
+      "movement_description_file": "movement_description\\cam_3.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_3.jpg"
+    },
+    {
+      "camera": 4,
+      "split": "val",
+      "roi_file": "ROIs\\cam_4.txt",
+      "roi_pixels": [
+        [
+          1.0,
+          198.0
+        ],
+        [
+          342.0,
+          116.0
+        ],
+        [
+          750.0,
+          81.0
+        ],
+        [
+          1279.0,
+          264.0
+        ],
+        [
+          1278.0,
+          956.0
+        ],
+        [
+          0.0,
+          956.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "four-leg signalized Intersection\nfisheye camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement\n\nnote:\nU-turns are not counted.",
+      "movement_description_file": "movement_description\\cam_4.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_4.jpg"
+    },
+    {
+      "camera": 5,
+      "split": "test",
+      "roi_file": "ROIs\\cam_5.txt",
+      "roi_pixels": [
+        [
+          1.0,
+          277.0
+        ],
+        [
+          450.0,
+          99.0
+        ],
+        [
+          599.0,
+          96.0
+        ],
+        [
+          1172.0,
+          280.0
+        ],
+        [
+          960.0,
+          955.0
+        ],
+        [
+          0.0,
+          956.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "four-leg signalized Intersection\nfisheye camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement\n\nnote:\nU-turns are not counted.",
+      "movement_description_file": "movement_description\\cam_5.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_5.jpg"
+    },
+    {
+      "camera": 6,
+      "split": "train",
+      "roi_file": "ROIs\\cam_6.txt",
+      "roi_pixels": [
+        [
+          1.0,
+          265.0
+        ],
+        [
+          496.0,
+          127.0
+        ],
+        [
+          793.0,
+          162.0
+        ],
+        [
+          1278.0,
+          453.0
+        ],
+        [
+          1279.0,
+          957.0
+        ],
+        [
+          0.0,
+          956.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "four-leg signalized Intersection\nfisheye camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement\n\nnote:\nU-turns are not counted.",
+      "movement_description_file": "movement_description\\cam_6.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_6.jpg"
+    },
+    {
+      "camera": 7,
+      "split": "train",
+      "roi_file": "ROIs\\cam_7.txt",
+      "roi_pixels": [
+        [
+          2.0,
+          415.0
+        ],
+        [
+          421.0,
+          386.0
+        ],
+        [
+          1277.0,
+          468.0
+        ],
+        [
+          1279.0,
+          716.0
+        ],
+        [
+          2.0,
+          596.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "four-leg signalized Intersection\nlong range PTZ camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement\n\nnote:\nU-turns are not counted.",
+      "movement_description_file": "movement_description\\cam_7.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_7.jpg"
+    },
+    {
+      "camera": 8,
+      "split": "train",
+      "roi_file": "ROIs\\cam_8.txt",
+      "roi_pixels": [
+        [
+          3.0,
+          300.0
+        ],
+        [
+          1031.0,
+          2.0
+        ],
+        [
+          1567.0,
+          177.0
+        ],
+        [
+          1913.0,
+          576.0
+        ],
+        [
+          1917.0,
+          1074.0
+        ],
+        [
+          1.0,
+          1076.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "three-leg allway-stop interction\nfisheye camera\n\nmovement 1: through movement\nmovement 2: left-turning movement\nmovement 3: right-turning movement\nmovement 4: left-turning movement\nmovement 5: right_turning movement\nmovement 6: through movement",
+      "movement_description_file": "movement_description\\cam_8.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_8.jpg"
+    },
+    {
+      "camera": 9,
+      "split": "train",
+      "roi_file": "ROIs\\cam_9.txt",
+      "roi_pixels": [
+        [
+          4.0,
+          270.0
+        ],
+        [
+          1036.0,
+          132.0
+        ],
+        [
+          1916.0,
+          280.0
+        ],
+        [
+          1918.0,
+          1076.0
+        ],
+        [
+          0.0,
+          1074.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "four-leg allway-stop interction\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement",
+      "movement_description_file": "movement_description\\cam_9.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_9.jpg"
+    },
+    {
+      "camera": 10,
+      "split": "val",
+      "roi_file": "ROIs\\cam_10.txt",
+      "roi_pixels": [
+        [
+          2.0,
+          228.0
+        ],
+        [
+          1916.0,
+          300.0
+        ],
+        [
+          1916.0,
+          1076.0
+        ],
+        [
+          2.0,
+          1074.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "Intersection Single Approach with separate right-turning lane and separate left-turning lane\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\n\nnote: \nU-turns are not counted.",
+      "movement_description_file": "movement_description\\cam_10.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_10.jpg"
+    },
+    {
+      "camera": 11,
+      "split": "train",
+      "roi_file": "ROIs\\cam_11.txt",
+      "roi_pixels": [
+        [
+          2.0,
+          296.0
+        ],
+        [
+          1916.0,
+          306.0
+        ],
+        [
+          1918.0,
+          1076.0
+        ],
+        [
+          0.0,
+          1072.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "Intersection Single Approach with separate right-turning lane and separate left-turning lane\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\n\nnote: \nU-turns are not counted.",
+      "movement_description_file": "movement_description\\cam_11.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_11.jpg"
+    },
+    {
+      "camera": 12,
+      "split": "train",
+      "roi_file": "ROIs\\cam_12.txt",
+      "roi_pixels": [
+        [
+          4.0,
+          172.0
+        ],
+        [
+          1522.0,
+          198.0
+        ],
+        [
+          1916.0,
+          312.0
+        ],
+        [
+          1916.0,
+          1076.0
+        ],
+        [
+          2.0,
+          1074.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "Intersection Single Approach with shared right-turning lane and separate left-turning lane\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\n\nnote: \nU-turns are not counted.",
+      "movement_description_file": "movement_description\\cam_12.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_12.jpg"
+    },
+    {
+      "camera": 13,
+      "split": "train",
+      "roi_file": "ROIs\\cam_13.txt",
+      "roi_pixels": [
+        [
+          2.0,
+          126.0
+        ],
+        [
+          1916.0,
+          88.0
+        ],
+        [
+          1918.0,
+          1076.0
+        ],
+        [
+          2.0,
+          1074.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "Intersection Single Approach with shared right-turning lane and separate left-turning lane\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement",
+      "movement_description_file": "movement_description\\cam_13.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_13.jpg"
+    },
+    {
+      "camera": 14,
+      "split": "train",
+      "roi_file": "ROIs\\cam_14.txt",
+      "roi_pixels": [
+        [
+          2.0,
+          870.0
+        ],
+        [
+          2554.0,
+          1108.0
+        ],
+        [
+          2556.0,
+          1912.0
+        ],
+        [
+          2.0,
+          1912.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "city street without on-street parking\nnormal camera, tilted view\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "movement_description_file": "movement_description\\cam_14.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_14.jpg"
+    },
+    {
+      "camera": 15,
+      "split": "test",
+      "roi_file": "ROIs\\cam_15.txt",
+      "roi_pixels": [
+        [
+          4.0,
+          282.0
+        ],
+        [
+          858.0,
+          200.0
+        ],
+        [
+          1918.0,
+          360.0
+        ],
+        [
+          1916.0,
+          1074.0
+        ],
+        [
+          2.0,
+          1074.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "city street without on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "movement_description_file": "movement_description\\cam_15.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_15.jpg"
+    },
+    {
+      "camera": 16,
+      "split": "train",
+      "roi_file": "ROIs\\cam_16.txt",
+      "roi_pixels": [
+        [
+          2.0,
+          198.0
+        ],
+        [
+          1918.0,
+          216.0
+        ],
+        [
+          1916.0,
+          1074.0
+        ],
+        [
+          2.0,
+          1072.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "movement_description_file": "movement_description\\cam_16.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_16.jpg"
+    },
+    {
+      "camera": 17,
+      "split": "train",
+      "roi_file": "ROIs\\cam_17.txt",
+      "roi_pixels": [
+        [
+          0.0,
+          224.0
+        ],
+        [
+          1916.0,
+          222.0
+        ],
+        [
+          1916.0,
+          1076.0
+        ],
+        [
+          2.0,
+          1072.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "movement_description_file": "movement_description\\cam_17.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_17.jpg"
+    },
+    {
+      "camera": 18,
+      "split": "val",
+      "roi_file": "ROIs\\cam_18.txt",
+      "roi_pixels": [
+        [
+          4.0,
+          276.0
+        ],
+        [
+          1920.0,
+          280.0
+        ],
+        [
+          1918.0,
+          1078.0
+        ],
+        [
+          2.0,
+          1072.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "movement_description_file": "movement_description\\cam_18.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_18.jpg"
+    },
+    {
+      "camera": 19,
+      "split": "train",
+      "roi_file": "ROIs\\cam_19.txt",
+      "roi_pixels": [
+        [
+          2.0,
+          364.0
+        ],
+        [
+          1914.0,
+          374.0
+        ],
+        [
+          1916.0,
+          1074.0
+        ],
+        [
+          4.0,
+          1072.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "movement_description_file": "movement_description\\cam_19.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_19.jpg"
+    },
+    {
+      "camera": 20,
+      "split": "test",
+      "roi_file": "ROIs\\cam_20.txt",
+      "roi_pixels": [
+        [
+          4.0,
+          512.0
+        ],
+        [
+          1918.0,
+          454.0
+        ],
+        [
+          1916.0,
+          1076.0
+        ],
+        [
+          2.0,
+          1074.0
+        ]
+      ],
+      "roi_parse_error": null,
+      "movement_description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "movement_description_file": "movement_description\\cam_20.txt",
+      "screenshot": "screen_shot_with_roi_and_movement\\cam_20.jpg"
+    }
+  ],
+  "videos": [
+    {
+      "video_id": 1,
+      "video": "cam_1.mp4",
+      "camera": 1,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 80149965,
+      "path": "Dataset_A\\cam_1.mp4"
+    },
+    {
+      "video_id": 2,
+      "video": "cam_1_dawn.mp4",
+      "camera": 1,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 47935243,
+      "path": "Dataset_A\\cam_1_dawn.mp4"
+    },
+    {
+      "video_id": 3,
+      "video": "cam_1_rain.mp4",
+      "camera": 1,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 2961,
+      "size_bytes": 61152945,
+      "path": "Dataset_A\\cam_1_rain.mp4"
+    },
+    {
+      "video_id": 4,
+      "video": "cam_2.mp4",
+      "camera": 2,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 18000,
+      "size_bytes": 351389905,
+      "path": "Dataset_A\\cam_2.mp4"
+    },
+    {
+      "video_id": 5,
+      "video": "cam_2_rain.mp4",
+      "camera": 2,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 45829727,
+      "path": "Dataset_A\\cam_2_rain.mp4"
+    },
+    {
+      "video_id": 6,
+      "video": "cam_3.mp4",
+      "camera": 3,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 18000,
+      "size_bytes": 241985291,
+      "path": "Dataset_A\\cam_3.mp4"
+    },
+    {
+      "video_id": 7,
+      "video": "cam_3_rain.mp4",
+      "camera": 3,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 33051116,
+      "path": "Dataset_A\\cam_3_rain.mp4"
+    },
+    {
+      "video_id": 8,
+      "video": "cam_4.mp4",
+      "camera": 4,
+      "split": "val",
+      "fps": 15.0,
+      "expected_frames": 27000,
+      "size_bytes": 421260715,
+      "path": "Dataset_A\\cam_4.mp4"
+    },
+    {
+      "video_id": 9,
+      "video": "cam_4_dawn.mp4",
+      "camera": 4,
+      "split": "val",
+      "fps": 15.0,
+      "expected_frames": 4500,
+      "size_bytes": 57158388,
+      "path": "Dataset_A\\cam_4_dawn.mp4"
+    },
+    {
+      "video_id": 10,
+      "video": "cam_4_rain.mp4",
+      "camera": 4,
+      "split": "val",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 48625397,
+      "path": "Dataset_A\\cam_4_rain.mp4"
+    },
+    {
+      "video_id": 11,
+      "video": "cam_5.mp4",
+      "camera": 5,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 18000,
+      "size_bytes": 427687886,
+      "path": "Dataset_A\\cam_5.mp4"
+    },
+    {
+      "video_id": 12,
+      "video": "cam_5_dawn.mp4",
+      "camera": 5,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 39280846,
+      "path": "Dataset_A\\cam_5_dawn.mp4"
+    },
+    {
+      "video_id": 13,
+      "video": "cam_5_rain.mp4",
+      "camera": 5,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 56259975,
+      "path": "Dataset_A\\cam_5_rain.mp4"
+    },
+    {
+      "video_id": 14,
+      "video": "cam_6.mp4",
+      "camera": 6,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 18000,
+      "size_bytes": 387309808,
+      "path": "Dataset_A\\cam_6.mp4"
+    },
+    {
+      "video_id": 15,
+      "video": "cam_6_snow.mp4",
+      "camera": 6,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 63736634,
+      "path": "Dataset_A\\cam_6_snow.mp4"
+    },
+    {
+      "video_id": 16,
+      "video": "cam_7.mp4",
+      "camera": 7,
+      "split": "train",
+      "fps": 8.0,
+      "expected_frames": 14400,
+      "size_bytes": 802489660,
+      "path": "Dataset_A\\cam_7.mp4"
+    },
+    {
+      "video_id": 17,
+      "video": "cam_7_dawn.mp4",
+      "camera": 7,
+      "split": "train",
+      "fps": 8.0,
+      "expected_frames": 2400,
+      "size_bytes": 81101096,
+      "path": "Dataset_A\\cam_7_dawn.mp4"
+    },
+    {
+      "video_id": 18,
+      "video": "cam_7_rain.mp4",
+      "camera": 7,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 103681082,
+      "path": "Dataset_A\\cam_7_rain.mp4"
+    },
+    {
+      "video_id": 19,
+      "video": "cam_8.mp4",
+      "camera": 8,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 162994725,
+      "path": "Dataset_A\\cam_8.mp4"
+    },
+    {
+      "video_id": 20,
+      "video": "cam_9.mp4",
+      "camera": 9,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 175517913,
+      "path": "Dataset_A\\cam_9.mp4"
+    },
+    {
+      "video_id": 21,
+      "video": "cam_10.mp4",
+      "camera": 10,
+      "split": "val",
+      "fps": 10.0,
+      "expected_frames": 2111,
+      "size_bytes": 177361619,
+      "path": "Dataset_A\\cam_10.mp4"
+    },
+    {
+      "video_id": 22,
+      "video": "cam_11.mp4",
+      "camera": 11,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 2111,
+      "size_bytes": 125932389,
+      "path": "Dataset_A\\cam_11.mp4"
+    },
+    {
+      "video_id": 23,
+      "video": "cam_12.mp4",
+      "camera": 12,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 1997,
+      "size_bytes": 93006495,
+      "path": "Dataset_A\\cam_12.mp4"
+    },
+    {
+      "video_id": 24,
+      "video": "cam_13.mp4",
+      "camera": 13,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 1966,
+      "size_bytes": 158696718,
+      "path": "Dataset_A\\cam_13.mp4"
+    },
+    {
+      "video_id": 25,
+      "video": "cam_14.mp4",
+      "camera": 14,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 231301481,
+      "path": "Dataset_A\\cam_14.mp4"
+    },
+    {
+      "video_id": 26,
+      "video": "cam_15.mp4",
+      "camera": 15,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 255163787,
+      "path": "Dataset_A\\cam_15.mp4"
+    },
+    {
+      "video_id": 27,
+      "video": "cam_16.mp4",
+      "camera": 16,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 166275479,
+      "path": "Dataset_A\\cam_16.mp4"
+    },
+    {
+      "video_id": 28,
+      "video": "cam_17.mp4",
+      "camera": 17,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 187911585,
+      "path": "Dataset_A\\cam_17.mp4"
+    },
+    {
+      "video_id": 29,
+      "video": "cam_18.mp4",
+      "camera": 18,
+      "split": "val",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 179024713,
+      "path": "Dataset_A\\cam_18.mp4"
+    },
+    {
+      "video_id": 30,
+      "video": "cam_19.mp4",
+      "camera": 19,
+      "split": "train",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 221479998,
+      "path": "Dataset_A\\cam_19.mp4"
+    },
+    {
+      "video_id": 31,
+      "video": "cam_20.mp4",
+      "camera": 20,
+      "split": "test",
+      "fps": 10.0,
+      "expected_frames": 3000,
+      "size_bytes": 255588744,
+      "path": "Dataset_A\\cam_20.mp4"
+    }
+  ],
+  "total_videos": 31,
+  "total_frames": 185446,
+  "total_hours": 4.976277777777779,
+  "split_cameras": {
+    "train": [
+      1,
+      2,
+      3,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      14,
+      16,
+      17,
+      19
+    ],
+    "val": [
+      4,
+      10,
+      18
+    ],
+    "test": [
+      5,
+      15,
+      20
+    ]
+  },
+  "split_note": "Provisional camera-disjoint split; cam_5 is reserved for its official count example. Recheck movement coverage before training. No labels have been inferred."
+}
