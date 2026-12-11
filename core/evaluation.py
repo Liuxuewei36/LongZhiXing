@@ -17,6 +17,146 @@ def box_iou(box, boxes):
     return intersection / np.maximum(area_a + area_b - intersection, 1e-9)
 
 
+SMALL_NORM_AREA_THRESHOLD = 0.0025  # Equivalent to 32x32 on 640x640
+SMALL_PIXEL_AREA_THRESHOLD = 1024.0  # Fallback pixel area when img_size is omitted
+
+
+def _parse_gt_objects(gt_objects):
+    """Normalize GT annotations (list of dicts or Nx4/Nx5 array) into (xyxy, class_id) tuples."""
+    if gt_objects is None:
+        return []
+    if isinstance(gt_objects, np.ndarray):
+        if gt_objects.size == 0:
+            return []
+        arr = np.asarray(gt_objects, dtype=float)
+        if arr.ndim != 2 or arr.shape[1] < 4:
+            raise ValueError(f"Expected 2D GT array with >=4 columns, got {arr.shape}")
+        return [
+            (row[:4].astype(float), int(row[4]) if arr.shape[1] >= 5 else 0)
+            for row in arr
+        ]
+    parsed = []
+    for item in gt_objects:
+        if isinstance(item, dict):
+            box = np.asarray(item["xyxy"], dtype=float)[:4]
+            cls = int(item.get("class_id", 0))
+        else:
+            arr = np.asarray(item, dtype=float)
+            if arr.size < 4:
+                raise ValueError(f"Expected GT row with >=4 values, got {arr.shape}")
+            box = arr[:4]
+            cls = int(arr[4]) if arr.size >= 5 else 0
+        parsed.append((box, cls))
+    return parsed
+
+
+def _parse_predictions(predictions):
+    """Normalize predictions (list of dicts or Nx5/Nx6 array) into (xyxy, score, class_id)."""
+    if predictions is None:
+        return []
+    if isinstance(predictions, np.ndarray):
+        if predictions.size == 0:
+            return []
+        arr = np.asarray(predictions, dtype=float)
+        if arr.ndim != 2 or arr.shape[1] < 5:
+            raise ValueError(
+                f"Expected 2D predictions array with >=5 columns, got {arr.shape}"
+            )
+        return [
+            (
+                row[:4].astype(float),
+                float(row[4]),
+                int(row[5]) if arr.shape[1] >= 6 else 0,
+            )
+            for row in arr
+        ]
+    parsed = []
+    for item in predictions:
+        if isinstance(item, dict):
+            box = np.asarray(item["xyxy"], dtype=float)[:4]
+            score = float(item.get("confidence", item.get("score", 0.0)))
+            cls = int(item.get("class_id", 0))
+        else:
+            arr = np.asarray(item, dtype=float)
+            if arr.size < 5:
+                raise ValueError(
+                    f"Expected prediction row with >=5 values, got {arr.shape}"
+                )
+            box = arr[:4]
+            score = float(arr[4])
+            cls = int(arr[5]) if arr.size >= 6 else 0
+        parsed.append((box, score, cls))
+    return parsed
+
+
+def is_small_gt_box(xyxy, img_size=None):
+    """Single unambiguous small-object GT criterion.
+
+    - With (img_w, img_h): normalized box area < 0.0025 (32x32 on 640x640).
+    - Without img_size: absolute pixel area < 1024.
+    """
+    x1, y1, x2, y2 = map(float, xyxy[:4])
+    w = x2 - x1
+    h = y2 - y1
+    if w <= 0.0 or h <= 0.0:
+        return False
+    area = w * h
+    if img_size is not None:
+        img_w, img_h = float(img_size[0]), float(img_size[1])
+        if img_w <= 0.0 or img_h <= 0.0:
+            raise ValueError(f"img_size must contain positive (img_w, img_h), got {img_size!r}")
+        return (area / (img_w * img_h)) < SMALL_NORM_AREA_THRESHOLD
+    return area < SMALL_PIXEL_AREA_THRESHOLD
+
+
+def compute_small_recall(
+    predictions,
+    gt_objects,
+    img_size=None,
+    *,
+    conf_thres=0.25,
+    iou_thres=0.5,
+    class_aware=True,
+):
+    """Compute small-object Recall via confidence-ranked 1-to-1 greedy matching at IoU >= 0.5.
+
+    Returns a float in [0.0, 1.0], or None when there are no small-object GT boxes.
+    """
+    all_gts = _parse_gt_objects(gt_objects)
+    small_gts = [(box, cls) for box, cls in all_gts if is_small_gt_box(box, img_size)]
+    if not small_gts:
+        return None
+
+    preds = [
+        (box, score, cls)
+        for box, score, cls in _parse_predictions(predictions)
+        if score >= conf_thres
+    ]
+    preds.sort(key=lambda item: -item[1])
+
+    gt_boxes = np.asarray([g[0] for g in small_gts], dtype=float)
+    gt_classes = [g[1] for g in small_gts]
+    matched_gt = set()
+
+    for pred_box, _score, pred_cls in preds:
+        overlaps = box_iou(pred_box, gt_boxes)
+        candidates = [
+            idx
+            for idx in range(len(small_gts))
+            if idx not in matched_gt and (not class_aware or gt_classes[idx] == pred_cls)
+        ]
+        if not candidates:
+            continue
+        best_idx = max(candidates, key=lambda idx: overlaps[idx])
+        if overlaps[best_idx] >= iou_thres:
+            matched_gt.add(best_idx)
+
+    return float(len(matched_gt) / len(small_gts))
+
+
+small_recall = compute_small_recall
+
+
 class DetectionMetrics:
     """按类别和 IoU 匹配真实标注，计算 Precision、Recall 与置信度排序 AP50。
 

@@ -1,6 +1,7 @@
 """Measured comparison report. Missing labels/trained weights stay unverified."""
 
 from utils.paths import ROOT, read_json, portable_data, project_path
+from utils.ablation_io import DEFAULT_ABLATION_CSV, upsert_ablation_row
 from utils.image_io import write_image
 import argparse
 from collections import Counter
@@ -167,6 +168,166 @@ def validate_detection(detector, dataset):
     }
 
 
+def parse_exp_entries(exp_map_path=None, exp_cli_items=None):
+    """解析 --exp-map JSON 与可重复 --exp exp_id=path，合并为有序实验权重映射。"""
+    entries = {}
+    order = []
+
+    def ensure_slot(exp_id):
+        key = str(exp_id).strip()
+        if not key:
+            raise ValueError("exp_id in --exp-map/--exp cannot be empty")
+        if key not in entries:
+            entries[key] = {"pt": None, "onnx": None}
+            order.append(key)
+        return entries[key]
+
+    def assign_string_spec(slot, raw_path):
+        resolved = project_path(str(raw_path).strip())
+        if resolved.suffix.lower() == ".onnx":
+            slot["onnx"] = resolved
+        else:
+            slot["pt"] = resolved
+
+    if exp_map_path is not None:
+        map_file = project_path(exp_map_path)
+        raw_text = map_file.read_text(encoding="utf-8").lstrip("\ufeff")
+        loaded = json.loads(raw_text)
+        if not isinstance(loaded, dict):
+            raise ValueError(f"--exp-map must be a JSON object, got {type(loaded).__name__}")
+        for raw_id, spec in loaded.items():
+            slot = ensure_slot(raw_id)
+            if isinstance(spec, str):
+                assign_string_spec(slot, spec)
+            elif isinstance(spec, dict):
+                if spec.get("pt"):
+                    slot["pt"] = project_path(str(spec["pt"]).strip())
+                if spec.get("onnx"):
+                    slot["onnx"] = project_path(str(spec["onnx"]).strip())
+            else:
+                raise ValueError(f"Unsupported weight spec for {raw_id!r}: {spec!r}")
+
+    for item in exp_cli_items or []:
+        if "=" not in item:
+            raise ValueError(f"Invalid --exp format {item!r}; expected exp_id=weight_path")
+        raw_id, raw_path = item.split("=", 1)
+        if not raw_path.strip():
+            raise ValueError(f"Missing weight path in --exp {item!r}")
+        slot = ensure_slot(raw_id)
+        assign_string_spec(slot, raw_path)
+
+    results = []
+    for exp_id in order:
+        slot = entries[exp_id]
+        pt_path = slot["pt"]
+        explicit_onnx = slot["onnx"]
+        if pt_path is not None and not pt_path.is_file():
+            raise FileNotFoundError(f"PyTorch weight for {exp_id!r} does not exist: {pt_path}")
+        onnx_path = None
+        onnx_note = None
+        if explicit_onnx is not None:
+            if explicit_onnx.is_file():
+                onnx_path = explicit_onnx
+            elif pt_path is None:
+                raise FileNotFoundError(
+                    f"ONNX weight for {exp_id!r} does not exist and no .pt was given: {explicit_onnx}"
+                )
+            else:
+                onnx_note = f"explicit onnx not found ({explicit_onnx.name}), skipped"
+        elif pt_path is not None:
+            sibling = pt_path.with_suffix(".onnx")
+            if sibling.is_file():
+                onnx_path = sibling
+            else:
+                onnx_note = f"sibling onnx not found ({sibling.name}), skipped"
+        if pt_path is None and onnx_path is None:
+            raise ValueError(f"No valid .pt or .onnx weight provided for {exp_id!r}")
+        results.append(
+            {
+                "exp_id": exp_id,
+                "pt": pt_path,
+                "onnx": onnx_path,
+                "onnx_note": onnx_note,
+            }
+        )
+    return results
+
+
+def run_ablation_batch_benchmark(
+    exp_specs,
+    video,
+    *,
+    device="auto",
+    imgsz=416,
+    frames=120,
+    lanes=None,
+    ablation_csv=None,
+):
+    """按 exp_id 批量测速（复用相同权重结果）并安全回填 ablation_summary.csv 测速列。"""
+    register_custom_modules()
+    video_path = project_path(video)
+    base_accel = HardwareAccelerator(device, imgsz)
+    bench_device = base_accel.config.device
+    active_lanes = [] if lanes is None else lanes
+    csv_target = ablation_csv if ablation_csv is not None else DEFAULT_ABLATION_CSV
+
+    measured_cache = {}
+
+    def measure_single_weight(weight_path: Path):
+        cache_key = str(weight_path.resolve())
+        if cache_key in measured_cache:
+            return measured_cache[cache_key]
+        run_accel = HardwareAccelerator(device, imgsz)
+        det = YOLODetector(run_accel, weight_path, allow_cpu_fallback=False)
+        res = benchmark_video(det, run_accel, video_path, frames, active_lanes)
+        mean_ms = res.get("mean_ms")
+        fps = round(1000.0 / float(mean_ms), 2) if mean_ms and mean_ms > 0 else None
+        measured_cache[cache_key] = {
+            "fps": fps,
+            "mean_ms": mean_ms,
+            "p95_ms": res.get("p95_ms"),
+            "processed_frames": res.get("processed_frames", 0),
+        }
+        return measured_cache[cache_key]
+
+    summary_rows = []
+    for spec in exp_specs:
+        exp_id = spec["exp_id"]
+        pt_metrics = measure_single_weight(spec["pt"]) if spec["pt"] is not None else None
+        onnx_metrics = (
+            measure_single_weight(spec["onnx"]) if spec["onnx"] is not None else None
+        )
+        fps_pt = pt_metrics["fps"] if pt_metrics else None
+        fps_onnx = onnx_metrics["fps"] if onnx_metrics else None
+        updated = upsert_ablation_row(
+            exp_id,
+            csv_path=csv_target,
+            bench_device=bench_device,
+            fps_pt=fps_pt,
+            fps_onnx=fps_onnx,
+        )
+        summary_rows.append(
+            {
+                "exp_id": exp_id,
+                "bench_device": bench_device,
+                "pt_weight": str(spec["pt"]) if spec["pt"] else None,
+                "onnx_weight": str(spec["onnx"]) if spec["onnx"] else None,
+                "fps_pt": fps_pt,
+                "fps_onnx": fps_onnx,
+                "onnx_note": spec["onnx_note"],
+                "csv_row": updated,
+            }
+        )
+    return {
+        "ablation_csv": str(project_path(csv_target)),
+        "bench_device": bench_device,
+        "imgsz": base_accel.config.imgsz,
+        "video": str(video_path),
+        "frames": frames,
+        "experiments": summary_rows,
+    }
+
+
 def main():
     """解析入口参数并执行相应训练、评测或交互界面流程。"""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -190,10 +351,51 @@ def main():
     )
     parser.add_argument("--synthetic-only", action="store_true")
     parser.add_argument("--output", type=project_path, default=ROOT / "reports")
+    parser.add_argument(
+        "--exp-map",
+        type=project_path,
+        help="JSON file mapping exp_id to .pt/.onnx weight paths for batch FPS backfill",
+    )
+    parser.add_argument(
+        "--exp",
+        action="append",
+        help="Repeatable exp_id=weight_path entry for batch FPS backfill",
+    )
+    parser.add_argument(
+        "--ablation-csv",
+        type=project_path,
+        default=DEFAULT_ABLATION_CSV,
+        help="Target ablation_summary.csv path for --exp-map/--exp backfill",
+    )
     args = parser.parse_args()
     if args.frames < 1:
         parser.error("--frames must be positive")
     register_custom_modules()
+    if args.exp_map or args.exp:
+        exp_specs = parse_exp_entries(args.exp_map, args.exp)
+        if args.video:
+            batch_video = args.video
+            batch_lanes = load_lanes(args.lanes) if args.lanes else []
+        else:
+            manifest = prepare(offline=args.synthetic_only)
+            batch_video = Path(manifest["path"])
+            lane_path = args.lanes or (
+                ROOT / Path("configs", "lanes_public_demo.json")
+                if manifest["kind"] == "public_video"
+                else None
+            )
+            batch_lanes = load_lanes(lane_path)
+        batch_report = run_ablation_batch_benchmark(
+            exp_specs,
+            batch_video,
+            device=args.device,
+            imgsz=args.imgsz,
+            frames=args.frames,
+            lanes=batch_lanes,
+            ablation_csv=args.ablation_csv,
+        )
+        print(json.dumps(portable_data(batch_report), ensure_ascii=False, indent=2))
+        return
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = prepare(offline=args.synthetic_only)
     synth_path = Path(manifest["synthetic_path"])
