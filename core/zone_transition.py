@@ -11,9 +11,18 @@ import cv2
 import numpy as np
 from core.scene_moi import CLASSES
 
+ZONE_RULES = ("v1", "v2")
+
+
+def validate_zone_rules(zone_rules: str) -> str:
+    if not isinstance(zone_rules, str) or zone_rules not in ZONE_RULES:
+        raise ValueError(f"Unsupported zone_rules {zone_rules!r}, expected one of {ZONE_RULES}")
+    return zone_rules
+
 
 class ZoneTransition:
-    def __init__(self, topology, width, height, fps):
+    def __init__(self, topology, width, height, fps, zone_rules: str = "v1"):
+        self.zone_rules = validate_zone_rules(zone_rules)
         self.fps=float(fps)
         self.scale=np.array([width,height],float)/math.hypot(width,height)
         self.arms={k:(np.asarray(v)*self.scale).astype(np.float32) for k,v in topology['arms'].items()}
@@ -45,9 +54,23 @@ class ZoneTransition:
         """
         idx=len(samples)-1;frame=int(samples[-1][0]); z=self.membership(samples[-1][7:9])
         last=state.get('last_frame');state['last_frame']=frame
-        if z!=state.get('run_zone') or last is None or frame-last!=1:
+        same_run = last is not None and z == state.get('run_zone')
+        sequence = state.get('zone_sequence', ())
+        # Only a pending destination can bridge one absent frame. An observed
+        # change of membership always starts a fresh run, including None.
+        bridge = (
+            self.zone_rules == "v2" and same_run and frame - last == 2
+            and len(sequence) == 1 and z is not None and z != sequence[0]
+            and state['run_count'] < self.dwell and not state.get('run_bridged')
+        )
+        if same_run and (frame - last == 1 or bridge):
+            state['run_count'] += 1
+            if bridge:
+                state['run_bridged'] = True
+        else:
             state.update(run_zone=z,run_start=idx,run_count=1)
-        else:state['run_count']+=1
+            if self.zone_rules == "v2":
+                state.pop('run_bridged', None)
         if z is None or state['run_count']<self.dwell:return None
         seq=state.setdefault('zone_sequence',[])
         if not seq:
@@ -84,15 +107,34 @@ class ZoneTransition:
                     entry_zone_frame=int(s[0,0]),destination_zone_frame=int(s[dest,0]),
                     observations=len(samples),**diag)
 
+    def _source_gap_recovered(self, s, left, dest, source):
+        """Check one gap in the full window starting at the original source."""
+        # The first dwell establishes the source. Recovery must finish before
+        # the destination run starts, with no intervening misses or other arms.
+        stop = left + 1 + self.dwell
+        if left + 1 < self.dwell or stop > dest:
+            return False
+        recovery = s[left + 1:stop]
+        return (
+            np.all(np.diff(recovery[:, 0]) == 1)
+            and all(self.membership(row[7:9]) == source for row in s[left:stop])
+        )
+
     def motion(self,s,dest,a,b):
         if len(s)<2*self.dwell or dest<self.dwell or len(s)-dest<self.dwell:
             return {},'zone_insufficient_observations'
-        if not np.isfinite(s).all() or np.any(np.diff(s[:,0])<=0) or np.diff(s[:,0]).max()>self.max_gap:
+        if not np.isfinite(s).all():
             return {},'zone_temporal_gap'
+        gaps = np.diff(s[:,0])
+        if np.any(gaps <= 0):
+            return {},'zone_temporal_gap'
+        for left in np.flatnonzero(gaps > self.max_gap):
+            if self.zone_rules == "v1" or not self._source_gap_recovered(s, left, dest, a):
+                return {},'zone_temporal_gap'
         anchor=s[:,7:9]*self.scale
         center=(s[:,1:3]+s[:,3:5])/2*self.scale
         size=np.linalg.norm((s[:,3:5]-s[:,1:3])*self.scale,axis=1)
-        gaps=np.diff(s[:,0]);jumps=np.linalg.norm(np.diff(center,axis=0),axis=1)
+        jumps=np.linalg.norm(np.diff(center,axis=0),axis=1)
         limits=np.minimum(.10,np.maximum(.045,.8*np.maximum(size[:-1],size[1:])))*gaps
         if np.any(jumps>limits):return {},'zone_association_jump'
         k=min(3,self.dwell)

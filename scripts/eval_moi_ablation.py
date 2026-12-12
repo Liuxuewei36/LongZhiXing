@@ -48,9 +48,10 @@ import numpy as np
 from configs import TRACKER_PRESETS, get_tracker_config
 from core.detector import YOLODetector, baseline_weights
 from core.hardware_accel import HardwareAccelerator, processing_frame
-from core.online_scene_moi import OnlineSceneCounter
+from core.online_scene_moi import OnlineSceneCounter, validate_policy_zone_rules
 from core.scene_moi import SceneLibrary, overlap, transform
 from core.verified_moi import TOPOLOGY_VARIANTS, load_topology
+from core.zone_transition import ZONE_RULES
 from models.custom_modules import register_custom_modules
 from run_aic21_stage9 import keyframes
 from utils.ablation_io import (
@@ -841,28 +842,54 @@ def target_frame_budget(
 
 def format_moi_protocol_tag(
     video_name: str,
-    decoded_frames: int,
+    decoded_frames: int | None,
     eval_mode: str,
     border_exit_policy: str,
     topology_variant: str = "v1",
+    zone_rules: str = "v1",
+    policy: str = "zone_transition",
 ) -> str:
-    """Canonical protocol fingerprint stored in JSON and ablation CSV notes."""
+    """Omit frames only for a full-video preview before decoding."""
     t_var = (topology_variant or "").strip().lower() if isinstance(topology_variant, str) else ""
     if t_var not in TOPOLOGY_VARIANTS:
         raise ValueError(
             f"Unsupported topology_variant {topology_variant!r}; expected one of {TOPOLOGY_VARIANTS}"
         )
-    variant_clause = "" if t_var == "v1" else f", topology_variant={t_var}"
-    return (
-        f"moi_eval(video={Path(video_name).name}, frames=1..{int(decoded_frames)}, "
-        f"eval_mode={eval_mode}, border_exit_policy={border_exit_policy}{variant_clause})"
-    )
+    validate_policy_zone_rules(policy, zone_rules)
+    fields = [f"video={Path(video_name).name}"]
+    if decoded_frames is not None:
+        fields.append(f"frames=1..{int(decoded_frames)}")
+    fields.extend([f"eval_mode={eval_mode}", f"border_exit_policy={border_exit_policy}"])
+    if t_var != "v1":
+        fields.append(f"topology_variant={t_var}")
+    if zone_rules != "v1":
+        fields.append(f"zone_rules={zone_rules}")
+    if policy != "zone_transition":
+        fields.append(f"policy={policy}")
+    return f"moi_eval({', '.join(fields)})"
+
+
+def _non_frame_protocol(tag: str) -> dict[str, str]:
+    """Older fingerprints omit the default geometry, rules and counting policy."""
+    fields = {}
+    for part in re.split(r",\s*(?=\w+=)", tag.removeprefix("moi_eval(").removesuffix(")")):
+        key, separator, value = part.partition("=")
+        if not separator or key in fields:
+            raise ValueError(f"Protocol conflict: invalid MOI tag {tag!r}")
+        fields[key] = value
+    fields.pop("frames", None)
+    fields.setdefault("topology_variant", "v1")
+    fields.setdefault("zone_rules", "v1")
+    fields.setdefault("policy", "zone_transition")
+    return fields
 
 
 def merge_and_guard_ablation_notes(
     existing_row: dict[str, str] | None,
     user_notes: str | None,
     protocol_tag: str,
+    *,
+    preview_without_frames: bool = False,
 ) -> str:
     """Preserve human notes, append protocol_tag, and block overwriting existing score under a different protocol."""
     existing_human = ""
@@ -870,14 +897,18 @@ def merge_and_guard_ablation_notes(
         existing_score = (existing_row.get("moi_error_pct") or "").strip()
         raw_existing_notes = (existing_row.get("notes") or "").strip()
         prior_tags = PROTOCOL_TAG_RE.findall(raw_existing_notes)
-        if existing_score:
-            if not prior_tags or any(tag != protocol_tag for tag in prior_tags):
-                raise ValueError(
-                    f"Protocol conflict on exp_id={existing_row.get('exp_id')!r}: existing row already has "
-                    f"moi_error_pct={existing_score!r} ({raw_existing_notes or 'untagged protocol'}), "
-                    f"which differs from {protocol_tag}. Use a distinct --exp-id or --ablation-csv "
-                    "to avoid overwriting scores across different videos, windows, or exit policies."
-                )
+        if preview_without_frames:
+            requested = _non_frame_protocol(protocol_tag)
+            conflict = any(_non_frame_protocol(tag) != requested for tag in prior_tags)
+        else:
+            conflict = any(tag != protocol_tag for tag in prior_tags)
+        if conflict or (existing_score and not prior_tags):
+            raise ValueError(
+                f"Protocol conflict on exp_id={existing_row.get('exp_id')!r}: existing row has "
+                f"moi_error_pct={existing_score!r} ({raw_existing_notes or 'untagged protocol'}), "
+                f"which differs from {protocol_tag}. Use a distinct --exp-id or --ablation-csv "
+                "to avoid overwriting scores across different protocols."
+            )
         cleaned = PROTOCOL_TAG_RE.sub("", raw_existing_notes)
         parts_cleaned = [p.strip() for p in cleaned.split("|") if p.strip()]
         existing_human = " | ".join(parts_cleaned)
@@ -1025,11 +1056,12 @@ def evaluate_moi_ablation(
     imgsz: int = 640,
     camera: int | None = None,
     topology_variant: str = "v1",
+    zone_rules: str = "v1",
     policy: str = "zone_transition",
     output_json: str | Path | None = None,
 ) -> dict:
     """Run live detector + ByteTrack + MOI state machine and score with strict provenance/window checks."""
-    register_custom_modules()
+    validate_policy_zone_rules(policy, zone_rules)
     mode = (eval_mode or "roi_exit").strip().lower()
     if mode not in ("roi_exit", "confirm"):
         raise ValueError(f"Unsupported --eval-mode {eval_mode!r}; expected 'roi_exit' or 'confirm'")
@@ -1108,15 +1140,18 @@ def evaluate_moi_ablation(
         )
         half_open_duration = window_source in ("explicit", "duration_col", None)
 
-        # Pre-flight check on protocol conflict BEFORE running inference if exp_id is given and req_frames is known
-        if exp_id and req_frames is not None:
+        # For full videos the exact window is known only after decoding.
+        if exp_id:
             preview_tag = format_moi_protocol_tag(
-                video_path.name, req_frames, mode, b_policy, topology_variant=t_variant
+                video_path.name, req_frames, mode, b_policy,
+                topology_variant=t_variant, zone_rules=zone_rules, policy=policy,
             )
             merge_and_guard_ablation_notes(
-                get_ablation_row(exp_id, target_csv), notes, preview_tag
+                get_ablation_row(exp_id, target_csv), notes, preview_tag,
+                preview_without_frames=req_frames is None,
             )
 
+        register_custom_modules()
         tcfg = get_tracker_config(tracker_preset)
         det_conf = min(tcfg["det_conf"], tcfg["track_low_thresh"])
         resolved_weights = project_path(weights) if weights else baseline_weights()
@@ -1146,6 +1181,7 @@ def evaluate_moi_ablation(
             policy=policy,
             lost_grace=grace,
             topology=topology,
+            zone_rules=zone_rules,
         )
 
         for _ in range(3):
@@ -1236,7 +1272,8 @@ def evaluate_moi_ablation(
         error_metrics["moi_error_observed_only_pct"] = moi_error_observed_only_pct
 
     protocol_tag = format_moi_protocol_tag(
-        video_path.name, decoded, mode, b_policy, topology_variant=t_variant
+        video_path.name, decoded, mode, b_policy,
+        topology_variant=t_variant, zone_rules=zone_rules, policy=policy,
     )
     merged_notes = merge_and_guard_ablation_notes(
         get_ablation_row(exp_id, target_csv) if exp_id else None,
@@ -1261,6 +1298,7 @@ def evaluate_moi_ablation(
             "video_name": video_path.name,
             "camera": recognized_cam,
             "topology_variant": t_variant,
+            **({"zone_rules": zone_rules} if zone_rules != "v1" else {}),
             "split": split,
             "eval_mode": mode,
             "border_exit_policy": b_policy,
@@ -1401,6 +1439,10 @@ def build_parser() -> argparse.ArgumentParser:
         default="v1",
         help="Road-arm topology geometry variant: 'v1' (default) or 'v2'",
     )
+    p.add_argument(
+        "--zone-rules", choices=ZONE_RULES, default="v1",
+        help="Road-arm transition rules, independent of topology geometry",
+    )
     p.add_argument("--output-json", help="Optional path to save detailed JSON report")
     return p
 
@@ -1425,6 +1467,7 @@ def main(argv=None) -> int:
         imgsz=args.imgsz,
         camera=args.camera,
         topology_variant=args.topology_variant,
+        zone_rules=args.zone_rules,
         output_json=args.output_json,
     )
     print(format_terminal_summary(report), flush=True)

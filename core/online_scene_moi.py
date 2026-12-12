@@ -9,9 +9,16 @@ from core.scene_moi import count_tracks, overlap, overlay, CLASSES, COLORS
 
 from core.verified_moi import resolve_verified, draw_topology
 from core.turn_gate import resolve_turn_gate
-from core.zone_transition import ZoneTransition
+from core.zone_transition import ZoneTransition, validate_zone_rules
 
 FIELDS = ['frame_index','x1','y1','x2','y2','confidence','coco_class_id','anchor_x','anchor_y']
+
+
+def validate_policy_zone_rules(policy: str, zone_rules: str) -> str:
+    validate_zone_rules(zone_rules)
+    if zone_rules != "v1" and policy != "zone_transition":
+        raise ValueError(f"zone_rules={zone_rules!r} requires policy='zone_transition', got {policy!r}")
+    return zone_rules
 
 
 def _normalize_tracks(tracks):
@@ -26,7 +33,9 @@ def _normalize_tracks(tracks):
 
 
 class OnlineSceneCounter:
-    def __init__(self, roi, routes, width, height, fps, policy='strict', lost_grace=30, topology=None):
+    def __init__(self, roi, routes, width, height, fps, policy='strict', lost_grace=30,
+                 topology=None, zone_rules: str = "v1"):
+        self.zone_rules = validate_policy_zone_rules(policy, zone_rules)
         self.roi, self.routes = np.asarray(roi,np.float32), routes
         self.width, self.height, self.fps = int(width), int(height), float(fps)
         if min(self.width,self.height,self.fps)<=0 or not math.isfinite(self.fps):
@@ -35,8 +44,13 @@ class OnlineSceneCounter:
         self.policy=policy; self.topology=topology
         if policy=='zone_transition' and not (topology and topology.get('zone_transition_enabled')):
             raise ValueError('zone_transition requires a calibrated road topology for the recognized camera')
-        self.zone_engine=ZoneTransition(topology,width,height,fps) if policy=='zone_transition' else None
-        self.aux_engine=ZoneTransition(topology['auxiliary'],width,height,fps) if self.zone_engine is not None and topology.get('auxiliary') else None
+        self.zone_engine = self.aux_engine = None
+        if policy == 'zone_transition':
+            self.zone_engine = ZoneTransition(topology, width, height, fps, zone_rules=zone_rules)
+            if topology.get('auxiliary'):
+                self.aux_engine = ZoneTransition(
+                    topology['auxiliary'], width, height, fps, zone_rules=zone_rules
+                )
         self.grace=max(1,int(lost_grace),math.ceil(.5*self.fps))
         self.frames=0; self.finished=False
         self.pending={}; self.results={}; self.events=[]
