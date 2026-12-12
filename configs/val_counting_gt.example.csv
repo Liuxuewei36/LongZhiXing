@@ -1,40 +1,37 @@
-# Validation MOI Counting Ground Truth Template (val split ONLY: cam_4 & cam_10 first 60 seconds)
-# Counting Protocol (aligned with AIC21 Track 1 official ROI-exit definition):
-#   1. Time window: 00:00 -> 01:00 (duration_sec=60; cam_4 = frames 1..900 @15fps, cam_10 = frames 1..600 @10fps).
-#   2. Event trigger: count a vehicle ONLY when it completes an official MOI traversal and EXITS the official ROI
-#      within [0, duration_sec] (vehicles still inside the intersection at t=60s are NOT counted; auxiliary opposite
-#      flow on cam_10 is NOT an official MOI and must be excluded).
-#   3. Vehicle classes: Car (sedan/SUV/van/bus, AIC21 class 1) or Truck (freight/box/heavy truck, AIC21 class 2);
-#      2-wheelers/pedestrians are excluded.
-# Copy to configs/val_counting_gt.csv and replace placeholder 0 counts with manually verified counts.
-camera,moi_id,vehicle_class,count,duration_sec,notes
-cam_4,1,Car,0,60,fill manual 60s ROI-exit count
-cam_4,1,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,2,Car,0,60,fill manual 60s ROI-exit count
-cam_4,2,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,3,Car,0,60,fill manual 60s ROI-exit count
-cam_4,3,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,4,Car,0,60,fill manual 60s ROI-exit count
-cam_4,4,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,5,Car,0,60,fill manual 60s ROI-exit count
-cam_4,5,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,6,Car,0,60,fill manual 60s ROI-exit count
-cam_4,6,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,7,Car,0,60,fill manual 60s ROI-exit count
-cam_4,7,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,8,Car,0,60,fill manual 60s ROI-exit count
-cam_4,8,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,9,Car,0,60,fill manual 60s ROI-exit count
-cam_4,9,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,10,Car,0,60,fill manual 60s ROI-exit count
-cam_4,10,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,11,Car,0,60,fill manual 60s ROI-exit count
-cam_4,11,Truck,0,60,fill manual 60s ROI-exit count
-cam_4,12,Car,0,60,fill manual 60s ROI-exit count
-cam_4,12,Truck,0,60,fill manual 60s ROI-exit count
-cam_10,1,Car,0,60,screen-left turn (official right turn)
-cam_10,1,Truck,0,60,screen-left turn (official right turn)
-cam_10,2,Car,0,60,downward straight
-cam_10,2,Truck,0,60,downward straight
-cam_10,3,Car,0,60,screen-right turn (official left turn)
-cam_10,3,Truck,0,60,screen-right turn (official left turn)
+# Validation MOI Counting Ground Truth Template (val split ONLY: half-open [0, 60) second window)
+# Counting Protocol (strictly aligned with scripts/eval_moi_ablation.py --eval-mode roi_exit):
+#   1. Exact video & window binding:
+#      - Bound to exact source filename `video=cam_4.mp4`, `max_frames=900`, `duration_sec=60`
+#        (half-open [0.000, 60.000)s @ 15.0 fps -> 1-based frames 1..900 / 0-based 0..899; frame 901 = 60.000s excluded).
+#      - Cannot be evaluated against weather variants (e.g. cam_4_rain.mp4), other cameras (cam_10.mp4), or partial windows (e.g. 10s).
+#   2. Event trigger (ROI-exit frame): count a vehicle ONLY when it completes an official MOI traversal and
+#      COMPLETELY EXITS the official ROI within frames 1..900.
+#      In-transit vehicles still overlapping the ROI at frame 900 (or lost mid-ROI without border exit evidence) are NOT counted.
+#   3. Vehicle classes: Car (AIC21 class 1) or Truck (AIC21 class 2); 2-wheelers/pedestrians excluded.
+# Generate configs/val_counting_gt.csv (git-ignored) after human review via:
+#   .venv/bin/python scripts/gt_review_pack.py compile --review-csv reports/gt_review/cam_4_60s/events_for_review.csv
+video,camera,moi_id,vehicle_class,count,max_frames,duration_sec,frame_window_1based,notes
+cam_4.mp4,cam_4,1,Car,0,900,60,1..900,NW->SW right turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,1,Truck,0,900,60,1..900,NW->SW right turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,2,Car,0,900,60,1..900,NW->SE straight ([0,60)s ROI exit)
+cam_4.mp4,cam_4,2,Truck,0,900,60,1..900,NW->SE straight ([0,60)s ROI exit)
+cam_4.mp4,cam_4,3,Car,0,900,60,1..900,NW->NE left turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,3,Truck,0,900,60,1..900,NW->NE left turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,4,Car,0,900,60,1..900,NE->NW right turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,4,Truck,0,900,60,1..900,NE->NW right turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,5,Car,0,900,60,1..900,NE->SW straight ([0,60)s ROI exit)
+cam_4.mp4,cam_4,5,Truck,0,900,60,1..900,NE->SW straight ([0,60)s ROI exit)
+cam_4.mp4,cam_4,6,Car,0,900,60,1..900,NE->SE left turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,6,Truck,0,900,60,1..900,NE->SE left turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,7,Car,0,900,60,1..900,SE->NE right turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,7,Truck,0,900,60,1..900,SE->NE right turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,8,Car,0,900,60,1..900,SE->NW straight ([0,60)s ROI exit)
+cam_4.mp4,cam_4,8,Truck,0,900,60,1..900,SE->NW straight ([0,60)s ROI exit)
+cam_4.mp4,cam_4,9,Car,0,900,60,1..900,SE->SW left turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,9,Truck,0,900,60,1..900,SE->SW left turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,10,Car,0,900,60,1..900,SW->SE right turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,10,Truck,0,900,60,1..900,SW->SE right turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,11,Car,0,900,60,1..900,SW->NE straight ([0,60)s ROI exit)
+cam_4.mp4,cam_4,11,Truck,0,900,60,1..900,SW->NE straight ([0,60)s ROI exit)
+cam_4.mp4,cam_4,12,Car,0,900,60,1..900,SW->NW left turn ([0,60)s ROI exit)
+cam_4.mp4,cam_4,12,Truck,0,900,60,1..900,SW->NW left turn ([0,60)s ROI exit)

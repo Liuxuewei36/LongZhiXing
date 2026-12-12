@@ -54,6 +54,8 @@ datasets/
 runs/
 reports/ablation_summary.csv
 reports/ablation_val.csv
+reports/gt_review/
+configs/val_counting_gt.csv
 data/visdrone_vehicle/
 reports/candidates/
 configs/local_paths.yaml
