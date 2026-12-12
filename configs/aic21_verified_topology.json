@@ -413,6 +413,280 @@
         "min_destination_progress": 0.004,
         "min_direction_cosine": 0.25,
         "min_outward_cosine": 0.15
+      },
+      "lane_observation_points": [
+        {
+          "id": "NW_in_right",
+          "arm": "NW",
+          "role": "entry",
+          "point": [
+            0.135,
+            0.148
+          ],
+          "description": "左上背景路外侧/右转进口车道（cam_4.jpg 1号箭头起点内侧、白车旁进口车道）"
+        },
+        {
+          "id": "NW_in_main",
+          "arm": "NW",
+          "role": "entry",
+          "point": [
+            0.185,
+            0.145
+          ],
+          "description": "左上背景路直行/左转进口车道（cam_4.jpg 停止线灰车所在2/3号进口车道）"
+        },
+        {
+          "id": "NW_out_main",
+          "arm": "NW",
+          "role": "exit",
+          "point": [
+            0.26,
+            0.12
+          ],
+          "description": "左上背景路驶出车道（cam_4.jpg 4号右转箭头驶出端及8/12号驶入NW出口道）"
+        },
+        {
+          "id": "NE_in_right",
+          "arm": "NE",
+          "role": "entry",
+          "point": [
+            0.52,
+            0.132
+          ],
+          "description": "右上主干道外侧/右转进口车道（cam_4.jpg 黑商务车所在4号进口道）"
+        },
+        {
+          "id": "NE_in_main",
+          "arm": "NE",
+          "role": "entry",
+          "point": [
+            0.605,
+            0.15
+          ],
+          "description": "右上主干道直行/左转进口车道（cam_4.jpg 银车所在5号进口道及6号左转道口）"
+        },
+        {
+          "id": "NE_out_inner",
+          "arm": "NE",
+          "role": "exit",
+          "point": [
+            0.71,
+            0.212
+          ],
+          "description": "右上主干道中央分隔岛南侧内侧驶出车道（cam_4.jpg 驶向右上白SUV方向内侧出口道）"
+        },
+        {
+          "id": "NE_out_outer",
+          "arm": "NE",
+          "role": "exit",
+          "point": [
+            0.825,
+            0.235
+          ],
+          "description": "右上主干道中央分隔岛南侧外侧驶出车道（cam_4.jpg 7号右转箭头驶出端及白/银车外侧出口道，ROI绿线以内）"
+        },
+        {
+          "id": "SE_in_right",
+          "arm": "SE",
+          "role": "entry",
+          "point": [
+            0.88,
+            0.41
+          ],
+          "description": "右下支路外侧右转进口车道（cam_4.jpg 7号箭头进口车道）"
+        },
+        {
+          "id": "SE_in_main",
+          "arm": "SE",
+          "role": "entry",
+          "point": [
+            0.865,
+            0.48
+          ],
+          "description": "右下支路直行/左转进口车道（cam_4.jpg 8/9号箭头进口车道）"
+        },
+        {
+          "id": "SE_out_inner",
+          "arm": "SE",
+          "role": "exit",
+          "point": [
+            0.83,
+            0.67
+          ],
+          "description": "右下支路内侧驶出车道（cam_4.jpg 2/6号驶入SE内侧出口道）"
+        },
+        {
+          "id": "SE_out_outer",
+          "arm": "SE",
+          "role": "exit",
+          "point": [
+            0.76,
+            0.75
+          ],
+          "description": "右下支路外侧驶出车道（cam_4.jpg 10号右转驶入SE外侧出口道）"
+        },
+        {
+          "id": "SW_out_outer",
+          "arm": "SW",
+          "role": "exit",
+          "point": [
+            0.08,
+            0.245
+          ],
+          "description": "左缘主干道分隔带北侧外侧驶出车道（cam_4.jpg 白色半挂车所在车道 / 1号右转驶出端）"
+        },
+        {
+          "id": "SW_out_inner",
+          "arm": "SW",
+          "role": "exit",
+          "point": [
+            0.075,
+            0.31
+          ],
+          "description": "左缘主干道分隔带北侧内侧驶出车道（cam_4.jpg 紧邻ONE WAY分隔带黑轿车所在车道 / 5号直行驶出端）"
+        },
+        {
+          "id": "SW_in_left",
+          "arm": "SW",
+          "role": "entry",
+          "point": [
+            0.145,
+            0.405
+          ],
+          "description": "左下主干道分隔带南侧左转进口专用道（cam_4.jpg 银色旅行车所在12号左转车道）"
+        },
+        {
+          "id": "SW_in_main",
+          "arm": "SW",
+          "role": "entry",
+          "point": [
+            0.12,
+            0.54
+          ],
+          "description": "左下主干道直行进口车道（cam_4.jpg 11号直行主车道）"
+        },
+        {
+          "id": "SW_in_right",
+          "arm": "SW",
+          "role": "entry",
+          "point": [
+            0.12,
+            0.83
+          ],
+          "description": "左下主干道右转进口专用道（cam_4.jpg 左下地面白色右转箭头10号专用道）"
+        }
+      ],
+      "arm_variants": {
+        "v2": {
+          "NW": [
+            [
+              0.075,
+              0.115
+            ],
+            [
+              0.165,
+              0.055
+            ],
+            [
+              0.315,
+              0.095
+            ],
+            [
+              0.33,
+              0.13
+            ],
+            [
+              0.195,
+              0.16
+            ],
+            [
+              0.08,
+              0.165
+            ]
+          ],
+          "NE": [
+            [
+              0.37,
+              0.075
+            ],
+            [
+              0.73,
+              0.075
+            ],
+            [
+              0.865,
+              0.225
+            ],
+            [
+              0.835,
+              0.26
+            ],
+            [
+              0.67,
+              0.245
+            ],
+            [
+              0.43,
+              0.19
+            ]
+          ],
+          "SE": [
+            [
+              0.78,
+              0.33
+            ],
+            [
+              0.99,
+              0.31
+            ],
+            [
+              0.99,
+              0.97
+            ],
+            [
+              0.69,
+              0.98
+            ],
+            [
+              0.64,
+              0.82
+            ],
+            [
+              0.78,
+              0.62
+            ]
+          ],
+          "SW": [
+            [
+              0.0,
+              0.195
+            ],
+            [
+              0.135,
+              0.195
+            ],
+            [
+              0.2,
+              0.29
+            ],
+            [
+              0.27,
+              0.47
+            ],
+            [
+              0.31,
+              0.69
+            ],
+            [
+              0.15,
+              0.98
+            ],
+            [
+              0.0,
+              0.995
+            ]
+          ]
+        }
       }
     },
     "5": {

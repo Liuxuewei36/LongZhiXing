@@ -50,7 +50,7 @@ from core.detector import YOLODetector, baseline_weights
 from core.hardware_accel import HardwareAccelerator, processing_frame
 from core.online_scene_moi import OnlineSceneCounter
 from core.scene_moi import SceneLibrary, overlap, transform
-from core.verified_moi import load_topology
+from core.verified_moi import TOPOLOGY_VARIANTS, load_topology
 from models.custom_modules import register_custom_modules
 from run_aic21_stage9 import keyframes
 from utils.ablation_io import (
@@ -762,6 +762,7 @@ def resolve_scene_geometry(
     aspect: float,
     *,
     camera: int | None = None,
+    topology_variant: str = "v1",
     scene_library_path: Path = SCENE_LIBRARY_JSON,
     ref_dir: Path = REF_SCREENSHOT_DIR,
     topology_path: Path = VERIFIED_TOPOLOGY_JSON,
@@ -774,7 +775,9 @@ def resolve_scene_geometry(
         if rec.get("status") != "recognized":
             raise RuntimeError(f"Scene recognition rejected {video_path.name}: {rec}")
         roi, routes = lib.calibrated(rec, aspect)
-        topology = load_topology(topology_path, rec, routes)
+        topology = load_topology(
+            topology_path, rec, routes, topology_variant=topology_variant
+        )
         return rec, roi, routes, topology
 
     resolved_cam = camera if camera is not None else infer_camera_from_name(video_path)
@@ -800,7 +803,9 @@ def resolve_scene_geometry(
     for route in scene["routes"]:
         xy = transform(route["points"], homography)
         routes.append({**route, "points_query": xy.tolist(), "path": resample(xy * scale, 24)})
-    topology = load_topology(topology_path, rec, routes)
+    topology = load_topology(
+        topology_path, rec, routes, topology_variant=topology_variant
+    )
     return rec, roi, routes, topology
 
 
@@ -839,11 +844,18 @@ def format_moi_protocol_tag(
     decoded_frames: int,
     eval_mode: str,
     border_exit_policy: str,
+    topology_variant: str = "v1",
 ) -> str:
     """Canonical protocol fingerprint stored in JSON and ablation CSV notes."""
+    t_var = (topology_variant or "").strip().lower() if isinstance(topology_variant, str) else ""
+    if t_var not in TOPOLOGY_VARIANTS:
+        raise ValueError(
+            f"Unsupported topology_variant {topology_variant!r}; expected one of {TOPOLOGY_VARIANTS}"
+        )
+    variant_clause = "" if t_var == "v1" else f", topology_variant={t_var}"
     return (
         f"moi_eval(video={Path(video_name).name}, frames=1..{int(decoded_frames)}, "
-        f"eval_mode={eval_mode}, border_exit_policy={border_exit_policy})"
+        f"eval_mode={eval_mode}, border_exit_policy={border_exit_policy}{variant_clause})"
     )
 
 
@@ -1012,6 +1024,7 @@ def evaluate_moi_ablation(
     device: str = "auto",
     imgsz: int = 640,
     camera: int | None = None,
+    topology_variant: str = "v1",
     policy: str = "zone_transition",
     output_json: str | Path | None = None,
 ) -> dict:
@@ -1024,6 +1037,13 @@ def evaluate_moi_ablation(
     if b_policy not in BORDER_POLICIES:
         raise ValueError(
             f"Unsupported --border-exit-policy {border_exit_policy!r}; expected one of {BORDER_POLICIES}"
+        )
+    t_variant = (
+        topology_variant.strip().lower() if isinstance(topology_variant, str) else ""
+    )
+    if t_variant not in TOPOLOGY_VARIANTS:
+        raise ValueError(
+            f"Unsupported --topology-variant {topology_variant!r}; expected one of {TOPOLOGY_VARIANTS}"
         )
 
     video_path = project_path(video)
@@ -1057,7 +1077,10 @@ def evaluate_moi_ablation(
         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
 
         rec, roi, routes, topology = resolve_scene_geometry(
-            video_path, raw_w / raw_h, camera=camera
+            video_path,
+            raw_w / raw_h,
+            camera=camera,
+            topology_variant=t_variant,
         )
         recognized_cam = int(rec["camera"])
 
@@ -1087,7 +1110,9 @@ def evaluate_moi_ablation(
 
         # Pre-flight check on protocol conflict BEFORE running inference if exp_id is given and req_frames is known
         if exp_id and req_frames is not None:
-            preview_tag = format_moi_protocol_tag(video_path.name, req_frames, mode, b_policy)
+            preview_tag = format_moi_protocol_tag(
+                video_path.name, req_frames, mode, b_policy, topology_variant=t_variant
+            )
             merge_and_guard_ablation_notes(
                 get_ablation_row(exp_id, target_csv), notes, preview_tag
             )
@@ -1210,7 +1235,9 @@ def evaluate_moi_ablation(
         moi_error_observed_only_pct = observed_only_error_metrics["moi_error_pct"]
         error_metrics["moi_error_observed_only_pct"] = moi_error_observed_only_pct
 
-    protocol_tag = format_moi_protocol_tag(video_path.name, decoded, mode, b_policy)
+    protocol_tag = format_moi_protocol_tag(
+        video_path.name, decoded, mode, b_policy, topology_variant=t_variant
+    )
     merged_notes = merge_and_guard_ablation_notes(
         get_ablation_row(exp_id, target_csv) if exp_id else None,
         notes,
@@ -1233,6 +1260,7 @@ def evaluate_moi_ablation(
             "video": str(video_path),
             "video_name": video_path.name,
             "camera": recognized_cam,
+            "topology_variant": t_variant,
             "split": split,
             "eval_mode": mode,
             "border_exit_policy": b_policy,
@@ -1367,6 +1395,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--device", default="auto", help="Inference device (default: auto)")
     p.add_argument("--imgsz", type=int, default=640, help="Inference image size (default: 640)")
     p.add_argument("--camera", type=int, help="Optional explicit camera ID (1..20)")
+    p.add_argument(
+        "--topology-variant",
+        choices=list(TOPOLOGY_VARIANTS),
+        default="v1",
+        help="Road-arm topology geometry variant: 'v1' (default) or 'v2'",
+    )
     p.add_argument("--output-json", help="Optional path to save detailed JSON report")
     return p
 
@@ -1390,6 +1424,7 @@ def main(argv=None) -> int:
         device=args.device,
         imgsz=args.imgsz,
         camera=args.camera,
+        topology_variant=args.topology_variant,
         output_json=args.output_json,
     )
     print(format_terminal_summary(report), flush=True)

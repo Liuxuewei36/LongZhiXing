@@ -9,15 +9,195 @@ import math
 import cv2
 import numpy as np
 from core.scene_moi import transform, overlap, corridor_score, CLASSES, COLORS
+from core.zone_transition import ZoneTransition
 from utils.match_aic21_moi import resample
 
+TOPOLOGY_VARIANTS = ('v1', 'v2')
 
-def load_topology(config, recognition, routes):
-    data=json.loads(Path(config).read_text(encoding='utf-8').lstrip('\ufeff'))['scenes'].get(str(recognition['camera']))
-    if data is None:return None
-    arms={k:transform(v,recognition['homography']).astype(np.float32) for k,v in data['arms'].items()}
+
+def _segments_intersect(a1, a2, b1, b2, eps=1e-9):
+    """Return True if 2D closed line segments [a1, a2] and [b1, b2] intersect or touch."""
+    def cross(u, v):
+        return float(u[0] * v[1] - u[1] * v[0])
+
+    def on_seg(p, q, r):
+        return (
+            min(p[0], r[0]) - eps <= q[0] <= max(p[0], r[0]) + eps
+            and min(p[1], r[1]) - eps <= q[1] <= max(p[1], r[1]) + eps
+        )
+
+    p1, p2 = np.asarray(a1, float), np.asarray(a2, float)
+    q1, q2 = np.asarray(b1, float), np.asarray(b2, float)
+    d1 = cross(q2 - q1, p1 - q1)
+    d2 = cross(q2 - q1, p2 - q1)
+    d3 = cross(p2 - p1, q1 - p1)
+    d4 = cross(p2 - p1, q2 - p1)
+    if ((d1 > eps and d2 < -eps) or (d1 < -eps and d2 > eps)) and (
+        (d3 > eps and d4 < -eps) or (d3 < -eps and d4 > eps)
+    ):
+        return True
+    if abs(d1) <= eps and on_seg(q1, p1, q2):
+        return True
+    if abs(d2) <= eps and on_seg(q1, p2, q2):
+        return True
+    if abs(d3) <= eps and on_seg(p1, q1, p2):
+        return True
+    if abs(d4) <= eps and on_seg(p1, q2, p2):
+        return True
+    return False
+
+
+def polygons_overlap(poly_a, poly_b, eps=1e-7):
+    """Exact overlap/touch test for two simple 2D polygons without external dependencies."""
+    pa = np.asarray(poly_a, dtype=np.float32)
+    pb = np.asarray(poly_b, dtype=np.float32)
+    if pa.ndim != 2 or pb.ndim != 2 or pa.shape[1] != 2 or pb.shape[1] != 2 or len(pa) < 3 or len(pb) < 3:
+        raise ValueError('Invalid 2D polygon vertices')
+    na, nb = len(pa), len(pb)
+    for i in range(na):
+        a1, a2 = pa[i], pa[(i + 1) % na]
+        for j in range(nb):
+            b1, b2 = pb[j], pb[(j + 1) % nb]
+            if _segments_intersect(a1, a2, b1, b2):
+                return True
+    for pt in pa:
+        if cv2.pointPolygonTest(pb, (float(pt[0]), float(pt[1])), True) >= -eps:
+            return True
+    for pt in pb:
+        if cv2.pointPolygonTest(pa, (float(pt[0]), float(pt[1])), True) >= -eps:
+            return True
+    return False
+
+
+def load_lane_observation_points(config, camera):
+    """Load independent road-lane observation points configured for a scene."""
+    raw = json.loads(Path(config).read_text(encoding='utf-8').lstrip('\ufeff'))
+    scene = raw.get('scenes', {}).get(str(int(camera)))
+    if scene is None:
+        raise KeyError(f'Scene {camera} not found in {config}')
+    return list(scene.get('lane_observation_points', []))
+
+
+def validate_topology_observation_points(
+    topology,
+    observation_points,
+    *,
+    width=1280,
+    height=960,
+    fps=15.0,
+    strict=True,
+):
+    """Validate arm polygon areas, pairwise non-overlap, and ZoneTransition.membership() on independent lane points."""
+    if not topology or 'arms' not in topology:
+        raise ValueError('Topology must contain road-arm polygons')
+    arms = topology['arms']
+    areas = {}
+    for name, poly in arms.items():
+        arr = np.asarray(poly, dtype=np.float32)
+        if arr.ndim != 2 or arr.shape[1] != 2 or len(arr) < 3 or not np.isfinite(arr).all():
+            raise ValueError(f'Invalid arm polygon for {name!r}')
+        area = float(abs(cv2.contourArea(arr)))
+        areas[name] = area
+        if area < 1e-6:
+            raise ValueError(f'Non-positive polygon area for arm {name!r}: {area}')
+
+    arm_names = list(arms.keys())
+    overlaps = []
+    for i in range(len(arm_names)):
+        for j in range(i + 1, len(arm_names)):
+            n1, n2 = arm_names[i], arm_names[j]
+            if polygons_overlap(arms[n1], arms[n2]):
+                overlaps.append((n1, n2))
+
+    if not observation_points:
+        raise ValueError('observation_points must not be empty')
+
+    zt = ZoneTransition(topology, width, height, fps)
+    results = []
+    mismatches = []
+    for idx, item in enumerate(observation_points):
+        if isinstance(item, dict):
+            obs_id = str(item.get('id', f'pt_{idx}'))
+            expected_arm = str(item['arm'])
+            role = item.get('role')
+            pt = tuple(float(v) for v in item['point'])
+        else:
+            expected_arm, raw_pt = item
+            obs_id = f'{expected_arm}_{idx}'
+            expected_arm = str(expected_arm)
+            role = None
+            pt = tuple(float(v) for v in raw_pt)
+        if expected_arm not in arms:
+            raise ValueError(f'Observation point {obs_id!r} references unknown arm {expected_arm!r}')
+        actual_arm = zt.membership(pt)
+        entry = {
+            'id': obs_id,
+            'expected_arm': expected_arm,
+            'actual_arm': actual_arm,
+            'role': role,
+            'point': pt,
+            'matched': actual_arm == expected_arm,
+        }
+        results.append(entry)
+        if actual_arm != expected_arm:
+            mismatches.append(entry)
+
+    valid = (not overlaps) and (not mismatches)
+    if strict and not valid:
+        details = []
+        if overlaps:
+            details.append(f'overlapping arms={overlaps}')
+        if mismatches:
+            details.append(
+                'membership mismatches='
+                + ', '.join(
+                    f"{m['id']}{m['point']}: expected {m['expected_arm']} got {m['actual_arm']}"
+                    for m in mismatches
+                )
+            )
+        raise ValueError('Topology observation-point validation failed: ' + '; '.join(details))
+
+    return {
+        'valid': valid,
+        'areas': areas,
+        'overlaps': overlaps,
+        'mismatches': mismatches,
+        'results': results,
+    }
+
+
+def load_topology(config, recognition, routes, topology_variant='v1'):
+    if not isinstance(topology_variant, str) or topology_variant not in TOPOLOGY_VARIANTS:
+        raise ValueError(f'Unsupported topology_variant {topology_variant!r}; expected one of {TOPOLOGY_VARIANTS}')
+    cam_key = str(recognition['camera'])
+    data = json.loads(Path(config).read_text(encoding='utf-8').lstrip('\ufeff'))['scenes'].get(cam_key)
+    if data is None:
+        if topology_variant != 'v1':
+            raise KeyError(f'Scene {cam_key} not found for topology_variant={topology_variant!r}')
+        return None
+    if topology_variant == 'v1':
+        raw_arms = data['arms']
+    else:
+        variants = data.get('arm_variants') or {}
+        if topology_variant not in variants or not isinstance(variants[topology_variant], dict) or not variants[topology_variant]:
+            raise ValueError(
+                f'Scene {cam_key} does not configure arm_variants.{topology_variant} in {Path(config).name}'
+            )
+        raw_arms = variants[topology_variant]
+        if set(raw_arms.keys()) != set(data['arms'].keys()):
+            raise ValueError(
+                f'Scene {cam_key} arm_variants.{topology_variant} arms {sorted(raw_arms)} '
+                f'do not match base arms {sorted(data["arms"])}'
+            )
+    arms={k:transform(v,recognition['homography']).astype(np.float32) for k,v in raw_arms.items()}
     for a in arms.values():
         if not np.isfinite(a).all() or abs(cv2.contourArea(a))<1e-6:raise ValueError('Invalid arm polygon')
+    if topology_variant != 'v1':
+        arm_keys = list(arms.keys())
+        for i in range(len(arm_keys)):
+            for j in range(i + 1, len(arm_keys)):
+                if polygons_overlap(arms[arm_keys[i]], arms[arm_keys[j]]):
+                    raise ValueError(f'Overlapping arm polygons in {topology_variant}: {arm_keys[i]} vs {arm_keys[j]}')
     lookup={(a,b): (int(i),c) for a,b,i,c in data['routes']}
     if len(lookup)!=len(data['routes']) or any(a not in arms or b not in arms or a==b for a,b in lookup):
         raise ValueError('Invalid or duplicate directed road-arm pair')
