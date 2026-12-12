@@ -8,7 +8,7 @@ from collections import Counter
 import csv
 import json
 from pathlib import Path
-from configs import dataloader_workers
+from configs import TRACKER_PRESETS, dataloader_workers, get_tracker_config
 from utils.dataset_config import runtime_dataset_yaml
 import platform
 from datetime import datetime
@@ -56,20 +56,29 @@ def match_detections(predictions, objects):
 
 
 def benchmark_video(
-    detector, accel, path, max_frames, lanes=None, truth=None, save_preview=None
+    detector,
+    accel,
+    path,
+    max_frames,
+    lanes=None,
+    truth=None,
+    save_preview=None,
+    tracker_preset="baseline",
 ):
     """执行完整视频管线并保存每帧耗时及计数，可选匹配带标注真值。"""
     info = video_info(path)
     cap = cv2.VideoCapture(str(path))
-    tracker = TrafficTracker(info["fps"], lanes)
+    tcfg = get_tracker_config(tracker_preset)
+    det_conf = tcfg["det_conf"]
+    tracker = TrafficTracker(info["fps"], lanes, tracker_preset=tracker_preset)
     # Prime image-dependent NMS kernels and native drawing/decoder paths using
     # actual content. Discard all warmup tracks, then rewind to frame zero.
     ok, warm_frame = cap.read()
     if ok:
         warm_frame = processing_frame(warm_frame)
-        warm_tracker = TrafficTracker(info["fps"], lanes)
+        warm_tracker = TrafficTracker(info["fps"], lanes, tracker_preset=tracker_preset)
         for _ in range(5):
-            detections = detector.detect(warm_frame)
+            detections = detector.detect(warm_frame, conf=det_conf)
             tracks = warm_tracker.update(detections, warm_frame)
             warm_tracker.annotate(warm_frame, tracks)
         if getattr(detector, "is_onnx", False) and getattr(
@@ -88,7 +97,7 @@ def benchmark_video(
                 if not ok:
                     break
                 frame = processing_frame(frame)
-                detections = detector.detect(frame)
+                detections = detector.detect(frame, conf=det_conf)
                 tracks = tracker.update(detections, frame)
                 rendered = tracker.annotate(frame, tracks)
             processed += 1
@@ -262,6 +271,7 @@ def run_ablation_batch_benchmark(
     frames=120,
     lanes=None,
     ablation_csv=None,
+    tracker_preset="baseline",
 ):
     """按 exp_id 批量测速（复用相同权重结果）并安全回填 ablation_summary.csv 测速列。"""
     register_custom_modules()
@@ -274,12 +284,19 @@ def run_ablation_batch_benchmark(
     measured_cache = {}
 
     def measure_single_weight(weight_path: Path):
-        cache_key = str(weight_path.resolve())
+        cache_key = (str(weight_path.resolve()), tracker_preset)
         if cache_key in measured_cache:
             return measured_cache[cache_key]
         run_accel = HardwareAccelerator(device, imgsz)
         det = YOLODetector(run_accel, weight_path, allow_cpu_fallback=False)
-        res = benchmark_video(det, run_accel, video_path, frames, active_lanes)
+        res = benchmark_video(
+            det,
+            run_accel,
+            video_path,
+            frames,
+            active_lanes,
+            tracker_preset=tracker_preset,
+        )
         mean_ms = res.get("mean_ms")
         fps = round(1000.0 / float(mean_ms), 2) if mean_ms and mean_ms > 0 else None
         measured_cache[cache_key] = {
@@ -367,6 +384,12 @@ def main():
         default=DEFAULT_ABLATION_CSV,
         help="Target ablation_summary.csv path for --exp-map/--exp backfill",
     )
+    parser.add_argument(
+        "--tracker-preset",
+        choices=sorted(TRACKER_PRESETS),
+        default="baseline",
+        help="Centralized tracker preset from configs.TRACKER_PRESETS (default: baseline)",
+    )
     args = parser.parse_args()
     if args.frames < 1:
         parser.error("--frames must be positive")
@@ -393,6 +416,7 @@ def main():
             frames=args.frames,
             lanes=batch_lanes,
             ablation_csv=args.ablation_csv,
+            tracker_preset=args.tracker_preset,
         )
         print(json.dumps(portable_data(batch_report), ensure_ascii=False, indent=2))
         return
@@ -483,6 +507,7 @@ def main():
                 args.frames,
                 lanes,
                 save_preview=args.output / f"{name}_preview.jpg",
+                tracker_preset=args.tracker_preset,
             )
             if args.data and (name == "YOLOv8n" or args.custom_weights):
                 results.update(validate_detection(detector, args.data))

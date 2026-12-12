@@ -114,6 +114,7 @@ def compute_small_recall(
     gt_objects,
     img_size=None,
     *,
+    image_size=None,
     conf_thres=0.25,
     iou_thres=0.5,
     class_aware=True,
@@ -122,6 +123,8 @@ def compute_small_recall(
 
     Returns a float in [0.0, 1.0], or None when there are no small-object GT boxes.
     """
+    if img_size is None and image_size is not None:
+        img_size = image_size
     all_gts = _parse_gt_objects(gt_objects)
     small_gts = [(box, cls) for box, cls in all_gts if is_small_gt_box(box, img_size)]
     if not small_gts:
@@ -152,6 +155,37 @@ def compute_small_recall(
             matched_gt.add(best_idx)
 
     return float(len(matched_gt) / len(small_gts))
+
+
+def compute_dataset_small_recall(
+    frame_records,
+    *,
+    conf_thres=0.25,
+    iou_thres=0.5,
+    class_aware=True,
+):
+    """Aggregate exact micro-averaged small-object Recall across (preds, gts, (w, h)) frames."""
+    total_small = 0
+    matched_small = 0
+    for preds, gts, size in frame_records:
+        parsed_gts = _parse_gt_objects(gts)
+        n_small = sum(1 for box, _ in parsed_gts if is_small_gt_box(box, size))
+        if n_small == 0:
+            continue
+        rec = compute_small_recall(
+            preds,
+            gts,
+            image_size=size,
+            conf_thres=conf_thres,
+            iou_thres=iou_thres,
+            class_aware=class_aware,
+        )
+        total_small += n_small
+        if rec is not None:
+            matched_small += int(round(rec * n_small))
+    if total_small == 0:
+        return None
+    return float(matched_small / total_small)
 
 
 small_recall = compute_small_recall

@@ -53,6 +53,8 @@ data/aic21_processed/stage1/trajectories/
 datasets/
 runs/
 reports/ablation_summary.csv
+reports/ablation_val.csv
+data/visdrone_vehicle/
 reports/candidates/
 configs/local_paths.yaml
 *.log

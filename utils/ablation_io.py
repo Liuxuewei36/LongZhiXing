@@ -5,8 +5,9 @@ from __future__ import annotations
 import csv
 import io
 import math
+import re
 from pathlib import Path
-from utils.paths import ROOT, project_path, strip_bom_headers
+from utils.paths import ROOT, project_path, read_json, strip_bom_headers
 
 ABLATION_COLUMNS = (
     "exp_id",
@@ -25,6 +26,77 @@ ABLATION_COLUMNS = (
 )
 ABLATION_COLUMN_SET = frozenset(ABLATION_COLUMNS)
 DEFAULT_ABLATION_CSV = ROOT / "reports" / "ablation_summary.csv"
+DEFAULT_VAL_ABLATION_CSV = ROOT / "reports" / "ablation_val.csv"
+EVAL_SPLITS_JSON = ROOT / "configs" / "eval_splits.json"
+
+
+def is_holdout_video(
+    video_path: str | Path, splits_path: str | Path | None = None
+) -> bool:
+    """判断目标视频是否属于 configs/eval_splits.json 定义的 holdout 盲测集。"""
+    target = project_path(video_path).resolve()
+    cfg_file = project_path(splits_path) if splits_path is not None else EVAL_SPLITS_JSON
+    holdout_cams: set[int] = {5, 15, 20}
+    holdout_resolved: set[Path] = set()
+    holdout_basenames: set[str] = set()
+    if cfg_file.is_file():
+        splits = read_json(cfg_file)
+        holdout = splits.get("holdout", {})
+        holdout_cams = {int(c) for c in holdout.get("aic21_cameras", [5, 15, 20])}
+        for entry in holdout.get("videos", []):
+            for rel in entry.get("files", []):
+                p = project_path(rel).resolve()
+                holdout_resolved.add(p)
+                holdout_basenames.add(p.name.lower())
+    if target in holdout_resolved:
+        return True
+    name_lower = target.name.lower()
+    m = re.fullmatch(r"cam_(\d+)(?:_[a-z0-9_-]+)?\.mp4", name_lower)
+    if m and int(m.group(1)) in holdout_cams:
+        return True
+    if name_lower in holdout_basenames:
+        return True
+    return False
+
+
+def enforce_split_isolation(
+    video_path: str | Path | None = None,
+    *,
+    split: str = "val",
+    allow_holdout: bool = False,
+    ablation_csv: str | Path | None = None,
+    splits_path: str | Path | None = None,
+) -> Path:
+    """强制隔离 val 与 holdout 评测及落表路径，防止盲测集被无意调参或跨表覆盖。"""
+    norm_split = (split or "val").strip().lower()
+    if norm_split not in ("val", "holdout"):
+        raise ValueError(f"Unsupported split {split!r}; expected 'val' or 'holdout'")
+    video_is_holdout = (
+        is_holdout_video(video_path, splits_path=splits_path)
+        if video_path is not None
+        else False
+    )
+    effective_holdout = video_is_holdout or (norm_split == "holdout")
+    if effective_holdout and not allow_holdout:
+        label = Path(video_path).name if video_path is not None else norm_split
+        raise PermissionError(
+            f"Holdout protection triggered for {label!r} (belongs to holdout split). "
+            "Do NOT tune hyperparameters on holdout data; pass --allow-holdout only for final locked evaluation."
+        )
+    if ablation_csv is None:
+        return DEFAULT_ABLATION_CSV if effective_holdout else DEFAULT_VAL_ABLATION_CSV
+    resolved_csv = project_path(ablation_csv).resolve()
+    if effective_holdout and resolved_csv == DEFAULT_VAL_ABLATION_CSV.resolve():
+        raise ValueError(
+            "Refusing to write holdout evaluation metrics into reports/ablation_val.csv; "
+            "use reports/ablation_summary.csv to keep val and holdout strictly isolated."
+        )
+    if not effective_holdout and resolved_csv == DEFAULT_ABLATION_CSV.resolve():
+        raise ValueError(
+            "Refusing to write val evaluation metrics into holdout reports/ablation_summary.csv; "
+            "use reports/ablation_val.csv for validation runs."
+        )
+    return resolved_csv
 
 
 def _format_cell(value) -> str | None:

@@ -277,13 +277,27 @@ def draw_geometry(frame,counter,show_panel=True):
 
 class MovementTracker:
     """Drop-in dashboard tracker interface; preserves original detector and ByteTrack."""
-    def __init__(self,fps,config):
+    def __init__(self, fps, config, tracker_preset="baseline", tracker_overrides=None):
         from ultralytics.trackers.byte_tracker import BYTETracker
-        from configs import CONFIDENCE
-        args=SimpleNamespace(track_high_thresh=CONFIDENCE,track_low_thresh=.1,new_track_thresh=CONFIDENCE,track_buffer=30,match_thresh=.8,fuse_score=True)
-        kwargs={'frame_rate':max(1,round(fps))} if 'frame_rate' in inspect.signature(BYTETracker).parameters else {}
-        self.tracker=BYTETracker(args,**kwargs)
-        self.counter=MovementCounter(config,fps);self.frame_index=0;self.fps=fps
+        from configs import get_tracker_config
+        tcfg = get_tracker_config(tracker_preset, tracker_overrides)
+        self.tracker_config = tcfg
+        self.det_conf = (
+            tcfg["det_conf"]
+            if (tracker_overrides and "det_conf" in tracker_overrides)
+            else min(tcfg["det_conf"], tcfg["track_low_thresh"])
+        )
+        args = SimpleNamespace(
+            track_high_thresh=tcfg["track_high_thresh"],
+            track_low_thresh=tcfg["track_low_thresh"],
+            new_track_thresh=tcfg["new_track_thresh"],
+            track_buffer=tcfg["track_buffer"],
+            match_thresh=tcfg["match_thresh"],
+            fuse_score=tcfg["fuse_score"],
+        )
+        kwargs = {'frame_rate': max(1, round(fps))} if 'frame_rate' in inspect.signature(BYTETracker).parameters else {}
+        self.tracker = BYTETracker(args, **kwargs)
+        self.counter = MovementCounter(config, fps); self.frame_index = 0; self.fps = fps
 
     def update(self,detections,frame):
         from ultralytics.engine.results import Boxes

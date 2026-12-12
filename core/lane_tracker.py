@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 from ultralytics.engine.results import Boxes
 from ultralytics.trackers.byte_tracker import BYTETracker
-from configs import CLASS_NAMES, CLASS_ENGLISH, CONFIGS, CONFIDENCE
+from configs import CLASS_NAMES, CLASS_ENGLISH, CONFIGS, CONFIDENCE, get_tracker_config
 from utils.fonts import draw_labels, font_for_text
 
 
@@ -134,7 +134,7 @@ class LaneCounter:
 
 
 class TrafficTracker:
-    def __init__(self, fps=25, lanes=None):
+    def __init__(self, fps=25, lanes=None, tracker_preset="baseline", tracker_overrides=None):
         if (
             isinstance(fps, bool)
             or not isinstance(fps, (int, float))
@@ -143,13 +143,16 @@ class TrafficTracker:
         ):
             raise ValueError(f"fps must be a positive finite number, got {fps!r}")
         fps = float(fps)
+        tcfg = get_tracker_config(tracker_preset, tracker_overrides)
+        self.tracker_config = tcfg
+        self.det_conf = tcfg["det_conf"]
         args = SimpleNamespace(
-            track_high_thresh=CONFIDENCE,
-            track_low_thresh=0.1,
-            new_track_thresh=CONFIDENCE,
-            track_buffer=30,
-            match_thresh=0.8,
-            fuse_score=True,
+            track_high_thresh=tcfg["track_high_thresh"],
+            track_low_thresh=tcfg["track_low_thresh"],
+            new_track_thresh=tcfg["new_track_thresh"],
+            track_buffer=tcfg["track_buffer"],
+            match_thresh=tcfg["match_thresh"],
+            fuse_score=tcfg["fuse_score"],
         )
         self.tracker = BYTETracker(args, frame_rate=max(1, round(fps)))
         self.counter = LaneCounter(lanes, max_gap=max(10, round(fps)))

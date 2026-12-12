@@ -36,10 +36,17 @@ def keyframes(path):
 
 def extract(path,args):
     # Same Stage 1 detector and tracker, no use of filename/camera metadata.
+    from configs import get_tracker_config
     from core.detector import YOLODetector
     from core.hardware_accel import HardwareAccelerator,processing_frame
     from utils.prepare_aic21_dataset import new_bytetrack,update_bytetrack,track_features,SAMPLE_FIELDS
-    cap=cv2.VideoCapture(str(path));fps=float(cap.get(cv2.CAP_PROP_FPS));n=int(cap.get(cv2.CAP_PROP_FRAME_COUNT));acc=HardwareAccelerator(args.device,args.imgsz);det=YOLODetector(acc,args.weights,warmup=False,lane_tiles=False);tracker=new_bytetrack(fps,.25,.10)
+    preset=getattr(args,'tracker_preset','baseline') or 'baseline'
+    tcfg=get_tracker_config(preset)
+    det_conf=min(tcfg['det_conf'],tcfg['track_low_thresh'])
+    cap=cv2.VideoCapture(str(path));fps=float(cap.get(cv2.CAP_PROP_FPS));n=int(cap.get(cv2.CAP_PROP_FRAME_COUNT));acc=HardwareAccelerator(args.device,args.imgsz);det=YOLODetector(acc,args.weights,warmup=False,lane_tiles=False)
+    tracker=(new_bytetrack(fps,tcfg['track_high_thresh'],tcfg['track_low_thresh'])
+             if preset=='baseline'
+             else new_bytetrack(fps,tcfg['track_high_thresh'],tcfg['track_low_thresh'],preset=preset))
     rows=defaultdict(list);i=0;size=None;start=time.perf_counter()
     try:
         if not cap.isOpened() or fps<=0:raise RuntimeError('Invalid video')
@@ -51,9 +58,9 @@ def extract(path,args):
             elif size!=(w,h):raise RuntimeError('Changing frame geometry')
             frame=processing_frame(frame,max_width=1920);h,w=frame.shape[:2]
             if i==0:
-                for _ in range(5):det.detect(frame,conf=.1)
+                for _ in range(5):det.detect(frame,conf=det_conf)
                 acc.synchronize()
-            pred=update_bytetrack(tracker,det.detect(frame,conf=.1),frame)
+            pred=update_bytetrack(tracker,det.detect(frame,conf=det_conf),frame)
             ids=set()
             for x1,y1,x2,y2,tid,conf,cls in pred[:,:7]:
                 if not np.isfinite([x1,y1,x2,y2,tid,conf,cls]).all() or int(cls) not in (2,5,7):continue
@@ -118,7 +125,7 @@ def evaluate(lib,recognition,im,data,out,args):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);group=p.add_mutually_exclusive_group(required=True);group.add_argument('--audit',action='store_true');group.add_argument('--cached',nargs='+');group.add_argument('--video',type=Path)
-    p.add_argument('--dataset',type=Path,default=Path('data/AIC21_Track1_Vehicle_Counting'));p.add_argument('--input',type=Path,default=Path('data/aic21_processed/stage1'));p.add_argument('--config',type=Path,default=Path('configs/aic21_scene_library.json'));p.add_argument('--output',type=Path,default=Path('reports/aic21_stage9'));p.add_argument('--device',default='cuda:0');p.add_argument('--imgsz',type=int,default=640);p.add_argument('--weights');p.add_argument('--seconds',type=float,default=0);p.add_argument('--match-policy',choices=['strict','corridor'],default='strict',help='corridor: experimental wider matcher after strict no-match');p.add_argument('--recognize-only',action='store_true');p.add_argument('--render',action='store_true');a=p.parse_args()
+    p.add_argument('--dataset',type=Path,default=Path('data/AIC21_Track1_Vehicle_Counting'));p.add_argument('--input',type=Path,default=Path('data/aic21_processed/stage1'));p.add_argument('--config',type=Path,default=Path('configs/aic21_scene_library.json'));p.add_argument('--output',type=Path,default=Path('reports/aic21_stage9'));p.add_argument('--device',default='cuda:0');p.add_argument('--imgsz',type=int,default=640);p.add_argument('--weights');p.add_argument('--tracker-preset',default='baseline');p.add_argument('--seconds',type=float,default=0);p.add_argument('--match-policy',choices=['strict','corridor'],default='strict',help='corridor: experimental wider matcher after strict no-match');p.add_argument('--recognize-only',action='store_true');p.add_argument('--render',action='store_true');a=p.parse_args()
     if a.seconds<0:p.error('seconds must be nonnegative')
     if a.render and (not a.video or a.recognize_only):p.error('--render requires video inference')
     cv2.setNumThreads(2);lib=SceneLibrary(a.config,a.dataset/'screen_shot_with_roi_and_movement');a.output.mkdir(parents=True,exist_ok=True)

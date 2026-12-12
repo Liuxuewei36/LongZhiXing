@@ -29,20 +29,31 @@ def match(a,b):
     return [(int(i),int(j)) for i,j in zip(r,c) if eligible[i,j]]
 
 
-def ap50(frames):
+def ap_at_iou(frames, iou_thres=0.5):
     # One-class confidence-ranked AP, 101-point interpolated precision.
     n=sum(len(g) for g,p in frames)
     if not n:return None
     ranked=sorted(((float(row[4]),i,j) for i,(g,p) in enumerate(frames) for j,row in enumerate(p)),reverse=True)
     used=[set() for _ in frames]; tp=[]
     for _,i,j in ranked:
-        g,p=frames[i];scores=iou(p[j:j+1,:4],g)[0]; candidates=[k for k,v in enumerate(scores) if v>=.5 and k not in used[i]]
+        g,p=frames[i];scores=iou(p[j:j+1,:4],g)[0]; candidates=[k for k,v in enumerate(scores) if v>=iou_thres and k not in used[i]]
         if candidates:
             k=max(candidates,key=lambda k:scores[k]);used[i].add(k);tp.append(1)
         else:tp.append(0)
     if not tp:return 0.0
     cum=np.cumsum(tp); rec=cum/n; prec=cum/np.arange(1,len(tp)+1)
     return float(np.mean([max(prec[rec>=r],default=0.) for r in np.linspace(0,1,101)])*100)
+
+
+def ap50(frames):
+    return ap_at_iou(frames, 0.5)
+
+
+def ap50_95(frames):
+    vals=[ap_at_iou(frames, float(t)) for t in np.linspace(0.5, 0.95, 10)]
+    if any(v is None for v in vals):
+        return None
+    return float(np.mean(vals))
 
 
 def idf1(gt_counts,pred_counts,potential):
@@ -77,24 +88,36 @@ def crossing(history,line):
 
 def evaluate(args, gt, weights, name, out):
     import cv2
+    import torch
     from types import SimpleNamespace
+    from configs import get_tracker_config
     from core.detector import YOLODetector
+    from core.evaluation import compute_dataset_small_recall
     from core.hardware_accel import HardwareAccelerator, processing_frame
-    from models.custom_modules import register_custom_modules
+    from models.custom_modules import model_complexity, register_custom_modules
     from ultralytics.trackers.byte_tracker import BYTETracker
     from ultralytics.engine.results import Boxes
     register_custom_modules()
+    preset=getattr(args,'tracker_preset','baseline') or 'baseline'
+    tcfg=get_tracker_config(preset)
+    track_floor=min(tcfg['det_conf'],tcfg['track_low_thresh'])
+    high_th=tcfg['track_high_thresh'] if preset!='baseline' else args.conf
+    new_th=tcfg['new_track_thresh'] if preset!='baseline' else args.conf
     accel=HardwareAccelerator(args.device,args.imgsz)
     detector=YOLODetector(accel,weights,warmup=False,lane_tiles=False)
+    if not getattr(detector,'is_onnx',False) and isinstance(getattr(detector.model,'model',None),torch.nn.Module):
+        comp=model_complexity(detector.model.model,accel.config.imgsz)
+    else:
+        comp={'parameters':None,'gflops_conv_linear':None}
     cap=cv2.VideoCapture(str(args.video));writer=None
     fps=cap.get(cv2.CAP_PROP_FPS)
     if not cap.isOpened() or not np.isfinite(fps) or fps<=0:
         cap.release();raise RuntimeError('Cannot read video or FPS')
     from inspect import signature
-    tracker_args=SimpleNamespace(track_high_thresh=args.conf,track_low_thresh=.1,new_track_thresh=args.conf,track_buffer=30,match_thresh=.8,fuse_score=True)
+    tracker_args=SimpleNamespace(track_high_thresh=high_th,track_low_thresh=tcfg['track_low_thresh'],new_track_thresh=new_th,track_buffer=tcfg['track_buffer'],match_thresh=tcfg['match_thresh'],fuse_score=tcfg['fuse_score'])
     kwargs={"frame_rate":max(1,round(fps))} if "frame_rate" in signature(BYTETracker).parameters else {}
     tracker=BYTETracker(tracker_args,**kwargs)
-    frames=[]; timings=[]; gt_counts=Counter(); pred_counts=Counter(); potential=Counter(); gh={};ph={};tp=fp=fn=0; decoded=0; scored=0
+    frames=[]; small_frames=[]; timings=[]; gt_counts=Counter(); pred_counts=Counter(); potential=Counter(); gh={};ph={};tp=fp=fn=0; decoded=0; scored=0
     out.mkdir(parents=True,exist_ok=True)
     try:
         ok,frame=cap.read()
@@ -111,7 +134,7 @@ def evaluate(args, gt, weights, name, out):
             raw=np.asarray(detector.detect(img,conf=.001),dtype=float).reshape(-1,6)
             raw=raw[np.isin(raw[:,5],args.classes)]
             # ByteTrack retains low-confidence candidates; preserve original class IDs in export.
-            track_input=raw[raw[:,4]>=.1].astype(np.float32)
+            track_input=raw[raw[:,4]>=track_floor].astype(np.float32)
             tracks=np.asarray(tracker.update(Boxes(track_input,(h,w)),img))
             if tracks.size:
                 if tracks.ndim!=2 or tracks.shape[1]!=8:raise RuntimeError(f'Unexpected BYTETracker result {tracks.shape}; expected xyxy,id,score,class,index')
@@ -122,7 +145,8 @@ def evaluate(args, gt, weights, name, out):
                 g=np.array([[x1*w/ow,y1*h/oh,x2*w/ow,y2*h/oh] for x1,y1,x2,y2 in (o['xyxy'] for o in objs)],dtype=float).reshape(-1,4)
                 gids=[o['track_id'] for o in objs];pids=[int(x) for x in tracks[:,4]]
                 pred=raw[raw[:,4]>=args.conf];n=len(match(g,pred[:,:4]));tp+=n;fp+=len(pred)-n;fn+=len(g)-n
-                frames.append((g,raw.copy()));gt_counts.update(gids);pred_counts.update(pids)
+                frames.append((g,raw.copy()));small_frames.append((raw.copy(),g.copy(),(w,h)))
+                gt_counts.update(gids);pred_counts.update(pids)
                 r,c=np.where(iou(g,tracks[:,:4])>=.5)
                 potential.update((gids[i],pids[j]) for i,j in zip(r,c))
                 for hist,ids,boxes in [(gh,gids,g),(ph,pids,tracks[:,:4])]:
@@ -146,7 +170,10 @@ def evaluate(args, gt, weights, name, out):
         cap.release()
         if writer is not None:writer.release()
     t=[r['processing_ms'] for r in timings]
-    result=dict(model=name,weights=str(weights) if weights else 'project COCO baseline',annotation=str(args.gt),frames=scored,first_source_frame=args.first_source_frame,classes=args.classes,conf=args.conf,tp=tp,fp=fp,fn=fn,precision_pct=100*tp/(tp+fp) if tp+fp else 0.,recall_pct=100*tp/(tp+fn) if tp+fn else None,ap50_pct=ap50(frames),**idf1(gt_counts,pred_counts,potential),mean_ms=float(np.mean(t)),p95_ms=float(np.percentile(t,95)),max_ms=float(np.max(t)),latency_scope='resize + detection at .001 + ByteTrack + device sync; excludes decode, GT evaluation, overlay and video encoding',count_error_pct=None,scope='class-agnostic on supplied labels; label coverage uncertain; not the project lane tracker')
+    ap50_val=ap50(frames)
+    ap50_95_val=ap50_95(frames)
+    small_rec=compute_dataset_small_recall(small_frames,conf_thres=args.conf,class_aware=False)
+    result=dict(model=name,weights=str(weights) if weights else 'project COCO baseline',annotation=str(args.gt),frames=scored,first_source_frame=args.first_source_frame,classes=args.classes,conf=args.conf,tracker_preset=preset,parameters=comp['parameters'],gflops_conv_linear=comp['gflops_conv_linear'],tp=tp,fp=fp,fn=fn,precision_pct=100*tp/(tp+fp) if tp+fp else 0.,recall_pct=100*tp/(tp+fn) if tp+fn else None,ap50_pct=ap50_val,ap50_95_pct=ap50_95_val,small_recall=small_rec,**idf1(gt_counts,pred_counts,potential),mean_ms=float(np.mean(t)),p95_ms=float(np.percentile(t,95)),max_ms=float(np.max(t)),latency_scope='resize + detection at .001 + ByteTrack + device sync; excludes decode, GT evaluation, overlay and video encoding',count_error_pct=None,scope='class-agnostic on supplied labels; label coverage uncertain; not the project lane tracker')
     if args.line:
         ge,pe=crossing(gh,args.line),crossing(ph,args.line)
         result.update(gt_crossings=len(ge),pred_crossings=len(pe),count_error_pct=100*abs(len(pe)-len(ge))/len(ge) if ge else None,gt_events=ge,pred_events=pe,line=args.line,count_scope='single finite line, both directions, bottom-center, consecutive labeled frames, once per ID; not per-lane/class')
@@ -156,25 +183,59 @@ def evaluate(args, gt, weights, name, out):
     return result
 
 
-def main():
+def main(argv=None):
+    from configs import TRACKER_PRESETS
+    from utils.ablation_io import enforce_split_isolation, is_holdout_video, upsert_ablation_row
+    from utils.paths import project_path
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--video',type=Path,required=True);p.add_argument('--gt',type=Path,required=True)
+    p.add_argument('--video',type=project_path,required=True);p.add_argument('--gt',type=project_path,required=True)
     p.add_argument('--first-source-frame',type=int,required=True);p.add_argument('--alignment-confirmed',action='store_true',help='Confirm preview boxes align at beginning, middle and end')
     p.add_argument('--source-size',nargs=2,type=int);p.add_argument('--classes',nargs='+',type=int,default=[2,5,7]);p.add_argument('--conf',type=float,default=.25)
-    p.add_argument('--device',default='auto');p.add_argument('--imgsz',type=int,default=640);p.add_argument('--custom-weights',type=Path)
-    p.add_argument('--line',nargs=4,type=float,metavar=('X1','Y1','X2','Y2'));p.add_argument('--output',type=Path,default=Path('reports/aicc22'))
-    args=p.parse_args()
+    p.add_argument('--device',default='auto');p.add_argument('--imgsz',type=int,default=640)
+    p.add_argument('--weights',type=project_path,help='Single weight checkpoint to evaluate (useful with --exp-id)')
+    p.add_argument('--custom-weights',type=project_path)
+    p.add_argument('--tracker-preset',choices=sorted(TRACKER_PRESETS),default='baseline')
+    p.add_argument('--exp-id',help='Optional experiment ID to upsert into ablation CSV')
+    p.add_argument('--model-name',help='Optional display model_name for ablation CSV')
+    p.add_argument('--notes',help='Optional notes cell for ablation CSV')
+    p.add_argument('--ablation-csv',type=project_path,help='Target ablation CSV (defaults to ablation_summary.csv on holdout)')
+    p.add_argument('--allow-holdout',action='store_true',help='Required confirmation flag to evaluate AICC22-Custom or other holdout videos')
+    p.add_argument('--line',nargs=4,type=float,metavar=('X1','Y1','X2','Y2'));p.add_argument('--output',type=project_path,default=Path('reports/aicc22'))
+    args=p.parse_args(argv)
     if not args.alignment_confirmed:p.error('Run prepare_real_dataset preview and check it first; then add --alignment-confirmed')
-    if not .1<args.conf<=1:p.error('--conf must be >.1 and <=1')
+    if not .05<=args.conf<=1:p.error('--conf must be >=.05 and <=1')
     if args.line and (not all(0<=v<=1 for v in args.line) or args.line[:2]==args.line[2:]):p.error('Provide distinct normalized line endpoints')
-    if args.custom_weights and (not args.custom_weights.is_file() or 'UNTRAINED' in args.custom_weights.name.upper()):p.error('Provide actual trained checkpoint')
+    for w_arg in (args.weights, args.custom_weights):
+        if w_arg and (not w_arg.is_file() or 'UNTRAINED' in w_arg.name.upper()):
+            p.error('Provide actual trained checkpoint')
+    split_kind='holdout' if is_holdout_video(args.video) else 'val'
+    target_csv=enforce_split_isolation(args.video,split=split_kind,allow_holdout=args.allow_holdout,ablation_csv=args.ablation_csv)
     gt=load_annotations(args.gt)
     if args.first_source_frame>min(gt):p.error('Video starts after labeled frames')
     print(json.dumps(audit(gt),indent=2))
-    models=[('YOLOv8n',None)]
-    if args.custom_weights:models.append(('BiFPN-CBAM',args.custom_weights))
-    results=[evaluate(args,gt,w,n,args.output/n) for n,w in models]
+    if args.weights:
+        label=args.model_name or args.weights.stem
+        models=[(label,args.weights)]
+    else:
+        models=[('YOLOv8n',None)]
+        if args.custom_weights:models.append((args.model_name or 'BiFPN-CBAM',args.custom_weights))
+    results=[evaluate(args,gt,w,n,args.output/(args.exp_id or n)) for n,w in models]
     (args.output/'comparison.json').write_text(json.dumps(results,indent=2,ensure_ascii=False),encoding='utf-8')
+    if args.exp_id:
+        chosen=results[-1]
+        params_m=(chosen['parameters']/1e6) if chosen.get('parameters') else None
+        upsert_ablation_row(
+            args.exp_id,
+            csv_path=target_csv,
+            model_name=args.model_name or chosen['model'],
+            imgsz=args.imgsz,
+            params_m=params_m,
+            gflops=chosen.get('gflops_conv_linear'),
+            map50=(chosen['ap50_pct']/100.0) if chosen.get('ap50_pct') is not None else None,
+            map50_95=(chosen['ap50_95_pct']/100.0) if chosen.get('ap50_95_pct') is not None else None,
+            small_recall=chosen.get('small_recall'),
+            notes=args.notes,
+        )
     print(json.dumps(results,indent=2,ensure_ascii=False))
 
 if __name__=='__main__':

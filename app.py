@@ -460,7 +460,7 @@ def main():
                     return MovementTracker(info["fps"], moi_config) if moi_mode else TrafficTracker(info["fps"], lanes)
                 warm_tracker = make_tracker()
                 for _ in range(5):
-                    detections = detector.detect(warm_frame, conf=0.1) if moi_mode else detector.detect(warm_frame)
+                    detections = detector.detect(warm_frame, conf=warm_tracker.det_conf)
                     tracks = warm_tracker.update(detections, warm_frame)
                     warm_tracker.annotate(warm_frame, tracks)
                 accel.synchronize()
@@ -503,9 +503,8 @@ def main():
                         if not ok:
                             break
                         frame = processing_frame(frame)
-                        detections = (
-                            pipeline["detector"].detect(frame, conf=0.1)
-                            if pipeline.get("moi_mode") else pipeline["detector"].detect(frame)
+                        detections = pipeline["detector"].detect(
+                            frame, conf=pipeline["tracker"].det_conf
                         )
                         tracks = pipeline["tracker"].update(detections, frame)
                         last_raw_frame = frame

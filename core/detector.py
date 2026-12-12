@@ -220,8 +220,9 @@ class SyntheticDetector:
 
     name = "Synthetic color segmentation (not YOLO)"
 
-    def detect(self, frame):
+    def detect(self, frame, conf=None):
         """根据颜色连通区域返回测试车辆框，不读取真值文件。"""
+        threshold = 0.0 if conf is None else float(conf)
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
         ranges = {
             2: [((0, 120, 120), (10, 255, 255)), ((172, 120, 120), (180, 255, 255))],
@@ -239,6 +240,12 @@ class SyntheticDetector:
             )
             for contour in contours:
                 x, y, w, h = cv2.boundingRect(contour)
-                if 500 < w * h < 18000 and w >= 28 and h >= 22 and h / w > 0.45:
+                if (
+                    500 < w * h < 18000
+                    and w >= 28
+                    and h >= 22
+                    and h / w > 0.45
+                    and 0.95 >= threshold
+                ):
                     rows.append([x, y, x + w, y + h, 0.95, cls])
         return np.asarray(rows, dtype=np.float32).reshape(-1, 6)

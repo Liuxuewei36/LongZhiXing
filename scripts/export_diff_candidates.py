@@ -20,7 +20,7 @@ if str(ROOT) not in sys.path:
 
 import cv2
 import numpy as np
-from configs import CLASS_NAMES
+from configs import CLASS_NAMES, TRACKER_PRESETS, get_tracker_config
 from core.detector import YOLODetector
 from core.evaluation import box_iou
 from core.hardware_accel import HardwareAccelerator, processing_frame
@@ -117,11 +117,11 @@ def _filter_vehicle_tracks(tracks) -> np.ndarray:
 
 
 class _TrackingAdapter:
-    def __init__(self, fps: float, lanes):
-        self.tracker = TrafficTracker(fps=fps, lanes=lanes)
+    def __init__(self, fps: float, lanes, tracker_preset: str = "baseline"):
+        self.tracker = TrafficTracker(fps=fps, lanes=lanes, tracker_preset=tracker_preset)
 
     def detect_and_step(self, detector: YOLODetector, frame: np.ndarray) -> np.ndarray:
-        dets = detector.detect(frame)
+        dets = detector.detect(frame, conf=self.tracker.det_conf)
         return np.asarray(dets, dtype=np.float32).reshape(-1, 6)
 
     def step_from_detections(self, dets: np.ndarray, frame: np.ndarray) -> tuple[np.ndarray, int]:
@@ -134,13 +134,13 @@ class _TrackingAdapter:
 
 
 class _Cam10MOIAdapter:
-    def __init__(self, fps: float, moi_cfg: dict):
+    def __init__(self, fps: float, moi_cfg: dict, tracker_preset: str = "baseline"):
         from core.movement_tracker import MovementTracker
 
-        self.tracker = MovementTracker(fps, moi_cfg)
+        self.tracker = MovementTracker(fps, moi_cfg, tracker_preset=tracker_preset)
 
     def detect_and_step(self, detector: YOLODetector, frame: np.ndarray) -> np.ndarray:
-        dets = detector.detect(frame, conf=0.10)
+        dets = detector.detect(frame, conf=self.tracker.det_conf)
         return np.asarray(dets, dtype=np.float32).reshape(-1, 6)
 
     def step_from_detections(self, dets: np.ndarray, frame: np.ndarray) -> tuple[np.ndarray, int]:
@@ -153,19 +153,32 @@ class _Cam10MOIAdapter:
 
 
 class _AutoSceneMOIAdapter:
-    def __init__(self, fps: float, width: int, height: int, roi, routes, topology):
+    def __init__(
+        self,
+        fps: float,
+        width: int,
+        height: int,
+        roi,
+        routes,
+        topology,
+        tracker_preset: str = "baseline",
+    ):
         import math
         from core.online_scene_moi import OnlineSceneCounter
         from utils.prepare_aic21_dataset import new_bytetrack
 
-        self.byte_tracker = new_bytetrack(fps, 0.25, 0.10)
+        tcfg = get_tracker_config(tracker_preset)
+        self.det_conf = min(tcfg["det_conf"], tcfg["track_low_thresh"])
+        self.byte_tracker = new_bytetrack(
+            fps, tcfg["track_high_thresh"], tcfg["track_low_thresh"], preset=tracker_preset
+        )
         grace = max(31, math.ceil(0.5 * fps), int(getattr(self.byte_tracker, "max_time_lost", 30)) + 1)
         self.counter = OnlineSceneCounter(
             roi, routes, width, height, fps, policy="zone_transition", lost_grace=grace, topology=topology
         )
 
     def detect_and_step(self, detector: YOLODetector, frame: np.ndarray) -> np.ndarray:
-        dets = detector.detect(frame, conf=0.10)
+        dets = detector.detect(frame, conf=self.det_conf)
         return np.asarray(dets, dtype=np.float32).reshape(-1, 6)
 
     def step_from_detections(self, dets: np.ndarray, frame: np.ndarray) -> tuple[np.ndarray, int]:
@@ -188,17 +201,22 @@ def build_adapter_factory(
     frame_h: int,
     lanes_path: Path | None = None,
     moi_config_path: Path | None = None,
+    tracker_preset: str = "baseline",
 ):
-    """Return a zero-arg factory creating independent Baseline / Candidate tracker adapters."""
+    """Return a factory creating independent Baseline / Candidate tracker adapters."""
     if mode == "tracking":
         lanes = load_lanes(lanes_path) if lanes_path else []
-        return lambda: _TrackingAdapter(fps=fps, lanes=lanes)
+        return lambda preset=tracker_preset: _TrackingAdapter(
+            fps=fps, lanes=lanes, tracker_preset=preset
+        )
 
     if moi_config_path is not None:
         from core.movement_tracker import load_moi_config
 
         cfg = load_moi_config(moi_config_path)
-        return lambda: _Cam10MOIAdapter(fps=fps, moi_cfg=cfg)
+        return lambda preset=tracker_preset: _Cam10MOIAdapter(
+            fps=fps, moi_cfg=cfg, tracker_preset=preset
+        )
 
     # Auto-recognize 20-camera AIC21 scene when reference screenshots exist
     lib_json = ROOT / "configs" / "aic21_scene_library.json"
@@ -215,8 +233,14 @@ def build_adapter_factory(
         if rec.get("status") == "recognized":
             roi, routes = lib.calibrated(rec, frame_w / frame_h)
             topology = load_topology(topo_json, rec, routes)
-            return lambda: _AutoSceneMOIAdapter(
-                fps=fps, width=frame_w, height=frame_h, roi=roi, routes=routes, topology=topology
+            return lambda preset=tracker_preset: _AutoSceneMOIAdapter(
+                fps=fps,
+                width=frame_w,
+                height=frame_h,
+                roi=roi,
+                routes=routes,
+                topology=topology,
+                tracker_preset=preset,
             )
 
     fallback_cam10 = ROOT / "configs" / "moi_cam_10.json"
@@ -224,7 +248,9 @@ def build_adapter_factory(
         from core.movement_tracker import load_moi_config
 
         cfg = load_moi_config(fallback_cam10)
-        return lambda: _Cam10MOIAdapter(fps=fps, moi_cfg=cfg)
+        return lambda preset=tracker_preset: _Cam10MOIAdapter(
+            fps=fps, moi_cfg=cfg, tracker_preset=preset
+        )
     raise RuntimeError("MOI mode could not recognize AIC21 scene and no --moi-config was provided")
 
 
@@ -315,6 +341,7 @@ def export_diff_pipeline(
     clip_range: str | None = None,
     warmup_frames: int = 60,
     clip_output: str | Path | None = None,
+    tracker_preset: str = "baseline",
 ) -> dict:
     """Run two-model diff mining, export Top-K PNGs + index CSV, and optional side-by-side MP4."""
     register_custom_modules()
@@ -353,6 +380,7 @@ def export_diff_pipeline(
         frame_h=proc_h,
         lanes_path=project_path(lanes) if lanes else None,
         moi_config_path=project_path(moi_config) if moi_config else None,
+        tracker_preset=tracker_preset,
     )
 
     exported_images = []
@@ -589,6 +617,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Tracker warmup frames prior to --clip-range START (not written to MP4, default: 60)",
     )
     parser.add_argument("--clip-output", help="Optional output path for --clip-range MP4")
+    parser.add_argument(
+        "--tracker-preset",
+        choices=sorted(TRACKER_PRESETS),
+        default="baseline",
+        help="Centralized tracker preset from configs.TRACKER_PRESETS (default: baseline)",
+    )
     return parser
 
 
@@ -610,6 +644,7 @@ def main(argv=None) -> int:
         clip_range=args.clip_range,
         warmup_frames=args.warmup_frames,
         clip_output=args.clip_output,
+        tracker_preset=args.tracker_preset,
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0

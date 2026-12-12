@@ -200,12 +200,28 @@ def track_features(tid, rows, fps, w, h, min_points, min_travel, max_gap_seconds
                 candidate_for_clustering=not flags, quality_flags=flags, samples=samples)
 
 
-def new_bytetrack(fps, high, low):
+def new_bytetrack(fps, high=None, low=None, *, preset="baseline", overrides=None):
+    from configs import get_tracker_config
     from ultralytics.trackers.byte_tracker import BYTETracker
-    args=SimpleNamespace(track_high_thresh=high, track_low_thresh=low, new_track_thresh=high,
-                         track_buffer=30, match_thresh=.8, fuse_score=True)
-    kwargs={'frame_rate':max(1,round(fps))} if 'frame_rate' in inspect.signature(BYTETracker).parameters else {}
-    tracker=BYTETracker(args, **kwargs)
+
+    merged_overrides = dict(overrides or {})
+    if high is not None:
+        merged_overrides.setdefault("track_high_thresh", float(high))
+        if "new_track_thresh" not in (overrides or {}):
+            merged_overrides["new_track_thresh"] = float(high)
+    if low is not None:
+        merged_overrides.setdefault("track_low_thresh", float(low))
+    tcfg = get_tracker_config(preset, merged_overrides or None)
+    args = SimpleNamespace(
+        track_high_thresh=tcfg["track_high_thresh"],
+        track_low_thresh=tcfg["track_low_thresh"],
+        new_track_thresh=tcfg["new_track_thresh"],
+        track_buffer=tcfg["track_buffer"],
+        match_thresh=tcfg["match_thresh"],
+        fuse_score=tcfg["fuse_score"],
+    )
+    kwargs = {'frame_rate': max(1, round(fps))} if 'frame_rate' in inspect.signature(BYTETracker).parameters else {}
+    tracker = BYTETracker(args, **kwargs)
     return tracker
 
 
@@ -282,7 +298,12 @@ def extract_video(dataset, video, scene, output, args, detector, accel, signatur
         observed_fps=float(cap.get(cv2.CAP_PROP_FPS))
         if not math.isfinite(observed_fps) or abs(observed_fps-fps)>max(.05,fps*.005):
             raise RuntimeError(f'FPS mismatch: official={fps}, decoded={observed_fps}')
-        tracker=tracker_factory(fps,args.track_high,args.track_low)
+        preset=getattr(args,'tracker_preset','baseline') or 'baseline'
+        det_conf=getattr(args,'det_conf',None)
+        if det_conf is None: det_conf=args.track_low
+        tracker=(tracker_factory(fps,args.track_high,args.track_low,preset=preset)
+                 if tracker_factory is new_bytetrack and preset!='baseline'
+                 else tracker_factory(fps,args.track_high,args.track_low))
         while n<target:
             ok,frame=cap.read()
             if not ok: break
@@ -292,11 +313,11 @@ def extract_video(dataset, video, scene, output, args, detector, accel, signatur
             if first is None:
                 first=frame.copy();original_size=(ow,oh);processed_size=(w,h)
                 # Warm up this image shape without changing tracking state.
-                for _ in range(args.warmup): detector.detect(frame,conf=args.track_low)
+                for _ in range(args.warmup): detector.detect(frame,conf=det_conf)
                 accel.synchronize()
             elif (ow,oh)!=original_size or (w,h)!=processed_size:
                 raise RuntimeError('Frame geometry changed within video')
-            detections=detector.detect(frame,conf=args.track_low)
+            detections=detector.detect(frame,conf=det_conf)
             tracks=track_update(tracker,detections,frame)
             frame_ids=set()
             for row in tracks:
@@ -374,13 +395,19 @@ def main():
     p.add_argument('--weights',help='Local .pt file; default uses project COCO baseline')
     p.add_argument('--device',default='cuda:0');p.add_argument('--imgsz',type=int,default=640)
     p.add_argument('--max-width',type=int,default=1920,help='Preserve frames up to this width, no crop')
-    p.add_argument('--track-high',type=float,default=.25);p.add_argument('--track-low',type=float,default=.10)
+    p.add_argument('--tracker-preset',default='baseline',help='Centralized tracker preset from configs.TRACKER_PRESETS')
+    p.add_argument('--track-high',type=float,default=None);p.add_argument('--track-low',type=float,default=None)
     p.add_argument('--min-points',type=int,default=12);p.add_argument('--min-travel',type=float,default=.035)
     p.add_argument('--max-gap-seconds',type=float,default=1.0)
     p.add_argument('--max-frames',type=int,default=0,help='Smoke test only: limit each selected video; 0=full')
     p.add_argument('--warmup',type=int,default=5);p.add_argument('--progress-every',type=int,default=500)
     p.add_argument('--overwrite',action='store_true',help='Recompute videos under the same extraction settings');p.add_argument('--keep-going',action='store_true')
     args=p.parse_args()
+    from configs import get_tracker_config
+    tcfg=get_tracker_config(args.tracker_preset)
+    if args.track_high is None: args.track_high=tcfg['track_high_thresh']
+    if args.track_low is None: args.track_low=tcfg['track_low_thresh']
+    args.det_conf=min(tcfg['det_conf'],args.track_low)
     if (not 0<args.track_low<args.track_high<=1 or min(args.imgsz,args.max_width,args.min_points,args.progress_every)<=0
             or args.max_frames<0 or args.warmup<0 or args.min_travel<0 or args.max_gap_seconds<=0): p.error('Invalid numeric settings')
     dataset,output=rooted(args.dataset),rooted(args.output)

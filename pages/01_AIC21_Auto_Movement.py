@@ -61,8 +61,9 @@ def export(s):
     s['saved']=str(folder)
 
 
-def initialize(path,device,imgsz,policy,seconds,weights):
-    s=dict(running=False,video=str(path),policy=policy,message='正在识别',run_id=str(time.time_ns()),times=[])
+def initialize(path,device,imgsz,policy,seconds,weights,tracker_preset='baseline'):
+    from configs import get_tracker_config
+    s=dict(running=False,video=str(path),policy=policy,tracker_preset=tracker_preset,message='正在识别',run_id=str(time.time_ns()),times=[])
     try:
         frames=keyframes(path)
         lib=SceneLibrary(LIB,DATA/'screen_shot_with_roi_and_movement');r=lib.recognize(frames);s['recognition']=r
@@ -75,16 +76,18 @@ def initialize(path,device,imgsz,policy,seconds,weights):
         target=min(n,round(seconds*fps)) if seconds else n
         if target<1:raise ValueError('处理时长过短')
         resolved_weights=project_path(weights) if weights else None
+        tcfg=get_tracker_config(tracker_preset)
+        det_conf=min(tcfg['det_conf'],tcfg['track_low_thresh'])
         acc=HardwareAccelerator(device,imgsz);det=YOLODetector(acc,resolved_weights,warmup=False,lane_tiles=False)
-        tr=new_bytetrack(fps,.25,.10)
+        tr=new_bytetrack(fps,tcfg['track_high_thresh'],tcfg['track_low_thresh'],preset=tracker_preset)
         grace=max(31,math.ceil(.5*fps),int(getattr(tr,'max_time_lost',30))+1)
         topology=load_topology(ROOT/'configs/aic21_verified_topology.json',r,routes) if policy in ('verified','turn_gate','zone_transition') else None
         counter=OnlineSceneCounter(roi,routes,w,h,fps,policy,grace,topology=topology)
         if topology:s['preview']=draw_topology(s['preview'],topology)
         warm=processing_frame(frames[0],max_width=1920)
-        for _ in range(5):det.detect(warm,conf=.10)
+        for _ in range(5):det.detect(warm,conf=det_conf)
         acc.synchronize()
-        s.update(running=True,counter=counter,acc=acc,detector=det,tracker=tr,model=det.name,hardware=acc.info(),fps=fps,nominal_frames=n,target=target,size=(w,h),message='运行中',last_image=s['preview'])
+        s.update(running=True,counter=counter,acc=acc,detector=det,tracker=tr,det_conf=det_conf,model=det.name,hardware=acc.info(),fps=fps,nominal_frames=n,target=target,size=(w,h),message='运行中',last_image=s['preview'])
         return s
     except Exception as exc:
         release(s);s['message']=f'启动失败：{exc}';return s
@@ -116,6 +119,7 @@ def main():
         st.caption('计数策略：zone_transition（固定）')
         st.info('自动匹配道路蓝区：按时序驶入另一道路区域且运动证据充分即可计数。黄线退出仅作受约束补充。')
         seconds=st.number_input('处理秒数（0=完整视频）',min_value=0,max_value=86400,value=60,step=10,disabled=running)
+        tracker_preset=st.selectbox('跟踪预设',['baseline','tuned'],index=0,disabled=running)
         custom=st.text_input('自定义 .pt / .onnx 权重（留空=YOLOv8n）',disabled=running)
         show_routes=st.checkbox('显示全部 MOI 参考箭头',value=True)
         start=st.button('开始 / 从头运行',type='primary',disabled=running or (path is None and upload is None))
@@ -135,7 +139,7 @@ def main():
         custom_path=resolve_custom_weights(custom)
         if custom_path is not None and ('UNTRAINED' in custom_path.name.upper() or not custom_path.is_file()):st.error('请输入实际存在的已训练权重路径。');return
         with st.spinner('场景识别与模型预热'):
-            st.session_state[STATE]=initialize(path,device,imgsz,policy,seconds,custom_path)
+            st.session_state[STATE]=initialize(path,device,imgsz,policy,seconds,custom_path,tracker_preset=tracker_preset)
         st.rerun()
     if pause:s['running']=False;s['message']='已暂停';st.rerun()
     if resume:s['running']=True;s['message']='运行中';st.rerun()
@@ -157,7 +161,7 @@ def main():
                         eof=True;break
                     if raw.shape[:2][::-1]!=s['size']:raise RuntimeError('视频几何发生变化')
                     frame=processing_frame(raw,max_width=1920)
-                    tracks=update_bytetrack(s['tracker'],s['detector'].detect(frame,conf=.10),frame)
+                    tracks=update_bytetrack(s['tracker'],s['detector'].detect(frame,conf=s.get('det_conf',.10)),frame)
                     c.update(tracks,frame.shape);acc.synchronize();s['times'].append((time.perf_counter()-t)*1000)
                     last=frame
                 if last is not None:

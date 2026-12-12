@@ -1,0 +1,40 @@
+# Validation MOI Counting Ground Truth Template (val split ONLY: cam_4 & cam_10 first 60 seconds)
+# Counting Protocol (aligned with AIC21 Track 1 official ROI-exit definition):
+#   1. Time window: 00:00 -> 01:00 (duration_sec=60; cam_4 = frames 1..900 @15fps, cam_10 = frames 1..600 @10fps).
+#   2. Event trigger: count a vehicle ONLY when it completes an official MOI traversal and EXITS the official ROI
+#      within [0, duration_sec] (vehicles still inside the intersection at t=60s are NOT counted; auxiliary opposite
+#      flow on cam_10 is NOT an official MOI and must be excluded).
+#   3. Vehicle classes: Car (sedan/SUV/van/bus, AIC21 class 1) or Truck (freight/box/heavy truck, AIC21 class 2);
+#      2-wheelers/pedestrians are excluded.
+# Copy to configs/val_counting_gt.csv and replace placeholder 0 counts with manually verified counts.
+camera,moi_id,vehicle_class,count,duration_sec,notes
+cam_4,1,Car,0,60,fill manual 60s ROI-exit count
+cam_4,1,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,2,Car,0,60,fill manual 60s ROI-exit count
+cam_4,2,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,3,Car,0,60,fill manual 60s ROI-exit count
+cam_4,3,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,4,Car,0,60,fill manual 60s ROI-exit count
+cam_4,4,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,5,Car,0,60,fill manual 60s ROI-exit count
+cam_4,5,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,6,Car,0,60,fill manual 60s ROI-exit count
+cam_4,6,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,7,Car,0,60,fill manual 60s ROI-exit count
+cam_4,7,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,8,Car,0,60,fill manual 60s ROI-exit count
+cam_4,8,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,9,Car,0,60,fill manual 60s ROI-exit count
+cam_4,9,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,10,Car,0,60,fill manual 60s ROI-exit count
+cam_4,10,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,11,Car,0,60,fill manual 60s ROI-exit count
+cam_4,11,Truck,0,60,fill manual 60s ROI-exit count
+cam_4,12,Car,0,60,fill manual 60s ROI-exit count
+cam_4,12,Truck,0,60,fill manual 60s ROI-exit count
+cam_10,1,Car,0,60,screen-left turn (official right turn)
+cam_10,1,Truck,0,60,screen-left turn (official right turn)
+cam_10,2,Car,0,60,downward straight
+cam_10,2,Truck,0,60,downward straight
+cam_10,3,Car,0,60,screen-right turn (official left turn)
+cam_10,3,Truck,0,60,screen-right turn (official left turn)
