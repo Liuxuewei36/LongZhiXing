@@ -65,8 +65,8 @@ for %%C in (
 )
 
 if not defined PYTHON (
-    echo [ERROR] No usable Python 3.10-3.12 interpreter found.
-    echo Activate a Python 3.10-3.12 / Conda environment or set TRAFFIC_PYTHON.
+    echo [ERROR] No usable Python 3.11-3.12 interpreter found.
+    echo Activate a Python 3.11-3.12 / Conda environment or set TRAFFIC_PYTHON.
     goto failed
 )
 
@@ -95,7 +95,7 @@ exit /b 0
 :try_python
 if "%~1"=="" exit /b 1
 if not exist "%~1" exit /b 1
-"%~1" -c "import sys; raise SystemExit(0 if (3, 10) <= sys.version_info[:2] <= (3, 12) else 1)" >nul 2>&1
+"%~1" -c "import sys; raise SystemExit(0 if (3, 11) <= sys.version_info[:2] <= (3, 12) else 1)" >nul 2>&1
 if errorlevel 1 exit /b 1
 set "PYTHON=%~1"
 exit /b 0

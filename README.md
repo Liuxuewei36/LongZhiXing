@@ -4,6 +4,44 @@
 
 基于 YOLOv8n / BiFPN+CBAM、ByteTrack 和 Streamlit 的交通视频分析系统。面向真实固定摄像头道路视频，提供车辆检测、跨帧跟踪、自动场景识别、左转 / 直行 / 右转统计及实时可视化。原有检测与跟踪主页面保留；AIC21 自动运动统计是当前推荐的交通流量分析入口。
 
+## 归档版快速复现
+
+本分支保存课程提交版的程序、路口配置、测试，以及标注复核、RTX 5060 评测和分屏演示工具。原始代码对应主线 `20eabb0`。源数据、手工标注、权重、视频和实验输出均在 Git 之外。程序默认在本机回环地址提供服务。
+
+在 macOS 或 Linux 上使用 64 位 Python 3.11 和 curl。以下命令从一个新目录开始，已有源码时跳过前两行。使用 NVIDIA GPU 时请先按第 2 节安装相应的 PyTorch。
+
+```sh
+git clone --single-branch --branch archive/course-20261221 https://github.com/Liuxuewei36/LongZhiXing.git
+cd LongZhiXing
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+python -m pytest -q -rs
+./download_data.sh yolo demo
+python -m streamlit run app.py --server.address 127.0.0.1 --server.maxUploadSize 1024
+```
+
+浏览器打开 <http://127.0.0.1:8501>。主界面可用 `data/demo_traffic.mp4` 试跑检测。自动转向计数需另取 AIC21，先阅读[数据来源、许可、恢复和训练说明](DATASETS.md)。Windows 在 PowerShell 中用 `py -3.11 -m venv .venv`、`.venv\Scripts\Activate.ps1` 和 `python scripts/restore_data.py yolo demo`。启动前可运行下列最小验证。
+
+```sh
+./download_data.sh aic21
+./download_data.sh --check aic21 yolo
+python utils/prepare_aic21_dataset.py --scan-only
+python utils/prepare_aic21_dataset.py --videos cam_4 --max-frames 16 --device cpu --weights weights/yolov8n.pt --output reports/smoke
+```
+
+纯源码运行测试时，依赖外部 ROI、预训练权重和合成样本的 4 项会跳过。恢复 `yolo aic21 labels` 并运行 `python run_full_evaluation.py --prepare-only --output reports/rebuild` 后再执行 `python -m pytest -q -rs` 可覆盖这些测试。
+
+| 入口 | 用途 |
+|---|---|
+| `app.py`、`pages/` | 主界面和 AIC21 自动计数 |
+| `core/`、`models/`、`configs/` | 检测、跟踪、路口几何、模型定义和分组 |
+| `utils/`、`scripts/` | 数据准备、标注复核、评测与演示生成 |
+| `train.py`、`stage6_5060.py`、`benchmark*.py` | 训练、指定显卡评测与基线对照 |
+| `tests/`、`requirements.txt` | 回归测试与依赖版本 |
+| `download_data.sh`、`scripts/restore_data.py`、`scripts/data_checksums.json` | 下载、选择性解压和逐文件校验 |
+
 ## 1. 主要功能
 
 - **车辆检测与跟踪**：使用 YOLOv8n COCO 预训练权重，支持项目已有的 BiFPN+CBAM 检测权重及兼容的自定义模型；ByteTrack 为车辆分配 Track ID，并维护连续轨迹。
@@ -134,20 +172,9 @@ traffic_flow_project/
 
 将数据集原样放入 `data/AIC21_Track1_Vehicle_Counting/`。实时自动统计至少需要两个场景配置 JSON、`screen_shot_with_roi_and_movement/` 中完整的 20 张官方参考图片（`cam_1.jpg` 至 `cam_20.jpg`，保持原始尺寸）、待分析的原始 MP4，以及可用的检测权重。使用“已有 AIC21 视频”时，MP4 应位于 `Dataset_A/`。全量提取及官方计数示例核查需要保留完整的数据集元信息。
 
-### 3.2 版本升级与源码保留
+### 3.2 版本说明
 
-若已经安装此前多场景 Zone-transition 版本，停止 Streamlit（`Ctrl+C`），备份并用最新版补丁覆盖以下文件：
-
-- `pages/01_AIC21_Auto_Movement.py`
-- `core/online_scene_moi.py`
-- `core/verified_moi.py`
-- `configs/aic21_verified_topology.json`
-
-同时合并新增的 `tests/test_aic21_stage10_6.py`，保留其他文件。
-
-最新版补丁 `AIC21_stage10_6_cam10_bidirectional_patch.zip` 是增量补丁，不是完整项目。若从旧的原始项目恢复，必须先确保上面目录树中的现行依赖齐全。尽管旧计数策略已退出 AIC21 页面，当前代码仍导入 `turn_gate.py`、`run_aic21_stage9.py`、`utils/match_aic21_moi.py` 和 `utils/prepare_aic21_dataset.py` 等模块，不能因名称较旧而直接删除。
-
-本版实时运动统计不依赖 GRU 权重、弱标签训练集、历史聚类结果或全量轨迹缓存，不需要重新训练模型。历史实验可以归档，但不应删除尚未检查依赖关系的源码和回归测试。
+归档版已整合早期的增量补丁。用于演示和评测的程序可从当前分支直接运行。数据、训练成果和人工标注的存放位置见 [DATASETS.md](DATASETS.md)。
 
 ## 4. 实时使用方法
 
@@ -356,7 +383,7 @@ Invoke-Item reports/aicc_prepare/alignment_preview.jpg
 在确认检测框与视频帧基本对齐后，执行：
 
 ```powershell
-python benchmark_aicc.py --video "$v" --gt "$g" --first-source-frame 1 --alignment-confirmed --device auto --imgsz 640
+python benchmark_aicc.py --video "$v" --gt "$g" --first-source-frame 1 --alignment-confirmed --allow-holdout --device auto --imgsz 640
 ```
 
 如需对照已训练的改进检测器，可追加 `--custom-weights weights/bifpn_cbam.pt`。此前该视频采用视频索引 0 对应源帧 1 的映射，共评测 198 个标注帧；对于其他视频需重新核对帧号。JSON 是车辆标注真值，不是车道标定 JSON。输出 Precision、Recall、AP50、IDF1 等指标；标注没有逐车车型标签，应按类别无关的车辆检测口径解释。

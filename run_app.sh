@@ -9,7 +9,7 @@ if [ ! -x .venv/bin/python ]; then
     TRAFFIC_PYTHON=${TRAFFIC_PYTHON:-python3}
     "$TRAFFIC_PYTHON" -m venv .venv
 fi
-.venv/bin/python -c 'import sys; assert (3, 10) <= sys.version_info[:2] <= (3, 12), "Please use Python 3.10-3.12 (3.11 recommended)"'
+.venv/bin/python -c 'import sys; assert (3, 11) <= sys.version_info[:2] <= (3, 12), "Please use Python 3.11-3.12 (3.11 recommended)"'
 if ! .venv/bin/python -m pip --version >/dev/null 2>&1; then
     .venv/bin/python -m ensurepip --upgrade
 fi

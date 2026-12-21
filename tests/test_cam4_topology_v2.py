@@ -192,6 +192,9 @@ def test_missing_v2_raises_explicit_error_never_falls_back_to_v1(tmp_path):
         )
 
 
+@pytest.mark.skipif(
+    not CAM4_ROI_PATH.exists(), reason="Requires official ROI: ./download_data.sh aic21"
+)
 def test_cam4_v2_ne_right_edge_inside_official_roi():
     roi = np.loadtxt(CAM4_ROI_PATH, delimiter=",", dtype=np.int32, encoding="utf-8")
     scene = json.loads(TOPOLOGY_PATH.read_text(encoding="utf-8"))["scenes"]["4"]
