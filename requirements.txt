@@ -1,0 +1,20 @@
+# Python 3.11 recommended; no OS-specific wheels or local file URLs.
+# Keep the tested Ultralytics parser/checkpoint API stable on every platform.
+ultralytics==8.3.221
+torch>=2.2,<2.9
+torchvision>=0.17,<0.24
+opencv-python>=4.10,<4.12
+streamlit>=1.49,<2
+pandas>=2.2,<3
+plotly>=5.24,<7
+# NumPy 1.x also supports older Intel Mac PyTorch wheels.
+numpy>=1.26,<2
+scipy>=1.12,<2
+Pillow>=10,<13
+matplotlib>=3.8,<4
+lap>=0.5.12,<0.6
+onnx>=1.16,<2
+onnxruntime>=1.19,<2
+requests>=2.32,<3
+PyYAML>=6,<7
+pytest>=8,<9

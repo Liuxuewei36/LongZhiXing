@@ -1,0 +1,30 @@
+# Local environments and platform files
+.venv/
+.bootstrap/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+Thumbs.db
+Desktop.ini
+# Reproducible caches and temporary training output
+data/cache/
+data/training/
+data/uploads/
+data/source/
+data/evaluation*/
+data/*.mp4
+data/*.json
+*.cache
+runs/
+# Large binary artifacts (copy data/ and weights/ when distributing offline)
+weights/*.pt
+weights/exports/
+reports/archive/
+reports/evaluation_history/
+reports/ui_runs/
+reports/*.png
+reports/*.jpg
+reports/*.mp4
+reports/*.log
