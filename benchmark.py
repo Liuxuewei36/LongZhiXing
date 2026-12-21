@@ -1,24 +1,30 @@
 """Measured comparison report. Missing labels/trained weights stay unverified."""
 
 from utils.paths import ROOT, read_json, portable_data, project_path
+from utils.ablation_io import DEFAULT_ABLATION_CSV, upsert_ablation_row
 from utils.image_io import write_image
 import argparse
 from collections import Counter
 import csv
 import json
 from pathlib import Path
-from configs import dataloader_workers
+from configs import TRACKER_PRESETS, dataloader_workers, get_tracker_config
 from utils.dataset_config import runtime_dataset_yaml
 import platform
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import cv2
 import numpy as np
+import torch
 from scipy.optimize import linear_sum_assignment
 from core.detector import YOLODetector, SyntheticDetector, baseline_weights
 from core.hardware_accel import HardwareAccelerator, processing_frame
 from core.lane_tracker import TrafficTracker, CLASS_NAMES, load_lanes
-from models.custom_modules import build_custom_model, model_complexity
+from models.custom_modules import (
+    build_custom_model,
+    model_complexity,
+    register_custom_modules,
+)
 from utils.prepare_demo_data import prepare, video_info
 
 
@@ -50,22 +56,35 @@ def match_detections(predictions, objects):
 
 
 def benchmark_video(
-    detector, accel, path, max_frames, lanes=None, truth=None, save_preview=None
+    detector,
+    accel,
+    path,
+    max_frames,
+    lanes=None,
+    truth=None,
+    save_preview=None,
+    tracker_preset="baseline",
 ):
     """执行完整视频管线并保存每帧耗时及计数，可选匹配带标注真值。"""
     info = video_info(path)
     cap = cv2.VideoCapture(str(path))
-    tracker = TrafficTracker(info["fps"], lanes)
+    tcfg = get_tracker_config(tracker_preset)
+    det_conf = tcfg["det_conf"]
+    tracker = TrafficTracker(info["fps"], lanes, tracker_preset=tracker_preset)
     # Prime image-dependent NMS kernels and native drawing/decoder paths using
     # actual content. Discard all warmup tracks, then rewind to frame zero.
     ok, warm_frame = cap.read()
     if ok:
         warm_frame = processing_frame(warm_frame)
-        warm_tracker = TrafficTracker(info["fps"], lanes)
+        warm_tracker = TrafficTracker(info["fps"], lanes, tracker_preset=tracker_preset)
         for _ in range(5):
-            detections = detector.detect(warm_frame)
+            detections = detector.detect(warm_frame, conf=det_conf)
             tracks = warm_tracker.update(detections, warm_frame)
             warm_tracker.annotate(warm_frame, tracks)
+        if getattr(detector, "is_onnx", False) and getattr(
+            detector, "resolved_device", accel.config.device
+        ).startswith("cuda"):
+            detector.verify_onnx_providers()
         accel.synchronize()
         cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
     tp = fp = fn = 0
@@ -78,7 +97,7 @@ def benchmark_video(
                 if not ok:
                     break
                 frame = processing_frame(frame)
-                detections = detector.detect(frame)
+                detections = detector.detect(frame, conf=det_conf)
                 tracks = tracker.update(detections, frame)
                 rendered = tracker.annotate(frame, tracks)
             processed += 1
@@ -132,11 +151,12 @@ def benchmark_video(
 
 def validate_detection(detector, dataset):
     """使用本机解析的数据集配置验证车辆类别检测指标。"""
+    cfg = getattr(detector, "effective_config", detector.accelerator.config)
     metrics = detector.model.val(
         data=str(runtime_dataset_yaml(dataset)),
         workers=dataloader_workers(),
-        device=detector.accelerator.config.device,
-        imgsz=detector.accelerator.config.imgsz,
+        device=cfg.device,
+        imgsz=cfg.imgsz,
         plots=False,
         verbose=False,
     )
@@ -154,6 +174,174 @@ def validate_detection(detector, dataset):
         "map50_pct": float(np.mean(metrics.box.ap50[wanted]) * 100),
         "map50_95_pct": float(np.mean(metrics.box.ap[wanted]) * 100),
         "evaluated_classes": [names[ids[i]] for i in wanted],
+    }
+
+
+def parse_exp_entries(exp_map_path=None, exp_cli_items=None):
+    """解析 --exp-map JSON 与可重复 --exp exp_id=path，合并为有序实验权重映射。"""
+    entries = {}
+    order = []
+
+    def ensure_slot(exp_id):
+        key = str(exp_id).strip()
+        if not key:
+            raise ValueError("exp_id in --exp-map/--exp cannot be empty")
+        if key not in entries:
+            entries[key] = {"pt": None, "onnx": None}
+            order.append(key)
+        return entries[key]
+
+    def assign_string_spec(slot, raw_path):
+        resolved = project_path(str(raw_path).strip())
+        if resolved.suffix.lower() == ".onnx":
+            slot["onnx"] = resolved
+        else:
+            slot["pt"] = resolved
+
+    if exp_map_path is not None:
+        map_file = project_path(exp_map_path)
+        raw_text = map_file.read_text(encoding="utf-8").lstrip("\ufeff")
+        loaded = json.loads(raw_text)
+        if not isinstance(loaded, dict):
+            raise ValueError(f"--exp-map must be a JSON object, got {type(loaded).__name__}")
+        for raw_id, spec in loaded.items():
+            slot = ensure_slot(raw_id)
+            if isinstance(spec, str):
+                assign_string_spec(slot, spec)
+            elif isinstance(spec, dict):
+                if spec.get("pt"):
+                    slot["pt"] = project_path(str(spec["pt"]).strip())
+                if spec.get("onnx"):
+                    slot["onnx"] = project_path(str(spec["onnx"]).strip())
+            else:
+                raise ValueError(f"Unsupported weight spec for {raw_id!r}: {spec!r}")
+
+    for item in exp_cli_items or []:
+        if "=" not in item:
+            raise ValueError(f"Invalid --exp format {item!r}; expected exp_id=weight_path")
+        raw_id, raw_path = item.split("=", 1)
+        if not raw_path.strip():
+            raise ValueError(f"Missing weight path in --exp {item!r}")
+        slot = ensure_slot(raw_id)
+        assign_string_spec(slot, raw_path)
+
+    results = []
+    for exp_id in order:
+        slot = entries[exp_id]
+        pt_path = slot["pt"]
+        explicit_onnx = slot["onnx"]
+        if pt_path is not None and not pt_path.is_file():
+            raise FileNotFoundError(f"PyTorch weight for {exp_id!r} does not exist: {pt_path}")
+        onnx_path = None
+        onnx_note = None
+        if explicit_onnx is not None:
+            if explicit_onnx.is_file():
+                onnx_path = explicit_onnx
+            elif pt_path is None:
+                raise FileNotFoundError(
+                    f"ONNX weight for {exp_id!r} does not exist and no .pt was given: {explicit_onnx}"
+                )
+            else:
+                onnx_note = f"explicit onnx not found ({explicit_onnx.name}), skipped"
+        elif pt_path is not None:
+            sibling = pt_path.with_suffix(".onnx")
+            if sibling.is_file():
+                onnx_path = sibling
+            else:
+                onnx_note = f"sibling onnx not found ({sibling.name}), skipped"
+        if pt_path is None and onnx_path is None:
+            raise ValueError(f"No valid .pt or .onnx weight provided for {exp_id!r}")
+        results.append(
+            {
+                "exp_id": exp_id,
+                "pt": pt_path,
+                "onnx": onnx_path,
+                "onnx_note": onnx_note,
+            }
+        )
+    return results
+
+
+def run_ablation_batch_benchmark(
+    exp_specs,
+    video,
+    *,
+    device="auto",
+    imgsz=416,
+    frames=120,
+    lanes=None,
+    ablation_csv=None,
+    tracker_preset="baseline",
+):
+    """按 exp_id 批量测速（复用相同权重结果）并安全回填 ablation_summary.csv 测速列。"""
+    register_custom_modules()
+    video_path = project_path(video)
+    base_accel = HardwareAccelerator(device, imgsz)
+    bench_device = base_accel.config.device
+    active_lanes = [] if lanes is None else lanes
+    csv_target = ablation_csv if ablation_csv is not None else DEFAULT_ABLATION_CSV
+
+    measured_cache = {}
+
+    def measure_single_weight(weight_path: Path):
+        cache_key = (str(weight_path.resolve()), tracker_preset)
+        if cache_key in measured_cache:
+            return measured_cache[cache_key]
+        run_accel = HardwareAccelerator(device, imgsz)
+        det = YOLODetector(run_accel, weight_path, allow_cpu_fallback=False)
+        res = benchmark_video(
+            det,
+            run_accel,
+            video_path,
+            frames,
+            active_lanes,
+            tracker_preset=tracker_preset,
+        )
+        mean_ms = res.get("mean_ms")
+        fps = round(1000.0 / float(mean_ms), 2) if mean_ms and mean_ms > 0 else None
+        measured_cache[cache_key] = {
+            "fps": fps,
+            "mean_ms": mean_ms,
+            "p95_ms": res.get("p95_ms"),
+            "processed_frames": res.get("processed_frames", 0),
+        }
+        return measured_cache[cache_key]
+
+    summary_rows = []
+    for spec in exp_specs:
+        exp_id = spec["exp_id"]
+        pt_metrics = measure_single_weight(spec["pt"]) if spec["pt"] is not None else None
+        onnx_metrics = (
+            measure_single_weight(spec["onnx"]) if spec["onnx"] is not None else None
+        )
+        fps_pt = pt_metrics["fps"] if pt_metrics else None
+        fps_onnx = onnx_metrics["fps"] if onnx_metrics else None
+        updated = upsert_ablation_row(
+            exp_id,
+            csv_path=csv_target,
+            bench_device=bench_device,
+            fps_pt=fps_pt,
+            fps_onnx=fps_onnx,
+        )
+        summary_rows.append(
+            {
+                "exp_id": exp_id,
+                "bench_device": bench_device,
+                "pt_weight": str(spec["pt"]) if spec["pt"] else None,
+                "onnx_weight": str(spec["onnx"]) if spec["onnx"] else None,
+                "fps_pt": fps_pt,
+                "fps_onnx": fps_onnx,
+                "onnx_note": spec["onnx_note"],
+                "csv_row": updated,
+            }
+        )
+    return {
+        "ablation_csv": str(project_path(csv_target)),
+        "bench_device": bench_device,
+        "imgsz": base_accel.config.imgsz,
+        "video": str(video_path),
+        "frames": frames,
+        "experiments": summary_rows,
     }
 
 
@@ -180,9 +368,58 @@ def main():
     )
     parser.add_argument("--synthetic-only", action="store_true")
     parser.add_argument("--output", type=project_path, default=ROOT / "reports")
+    parser.add_argument(
+        "--exp-map",
+        type=project_path,
+        help="JSON file mapping exp_id to .pt/.onnx weight paths for batch FPS backfill",
+    )
+    parser.add_argument(
+        "--exp",
+        action="append",
+        help="Repeatable exp_id=weight_path entry for batch FPS backfill",
+    )
+    parser.add_argument(
+        "--ablation-csv",
+        type=project_path,
+        default=DEFAULT_ABLATION_CSV,
+        help="Target ablation_summary.csv path for --exp-map/--exp backfill",
+    )
+    parser.add_argument(
+        "--tracker-preset",
+        choices=sorted(TRACKER_PRESETS),
+        default="baseline",
+        help="Centralized tracker preset from configs.TRACKER_PRESETS (default: baseline)",
+    )
     args = parser.parse_args()
     if args.frames < 1:
         parser.error("--frames must be positive")
+    register_custom_modules()
+    if args.exp_map or args.exp:
+        exp_specs = parse_exp_entries(args.exp_map, args.exp)
+        if args.video:
+            batch_video = args.video
+            batch_lanes = load_lanes(args.lanes) if args.lanes else []
+        else:
+            manifest = prepare(offline=args.synthetic_only)
+            batch_video = Path(manifest["path"])
+            lane_path = args.lanes or (
+                ROOT / Path("configs", "lanes_public_demo.json")
+                if manifest["kind"] == "public_video"
+                else None
+            )
+            batch_lanes = load_lanes(lane_path)
+        batch_report = run_ablation_batch_benchmark(
+            exp_specs,
+            batch_video,
+            device=args.device,
+            imgsz=args.imgsz,
+            frames=args.frames,
+            lanes=batch_lanes,
+            ablation_csv=args.ablation_csv,
+            tracker_preset=args.tracker_preset,
+        )
+        print(json.dumps(portable_data(batch_report), ensure_ascii=False, indent=2))
+        return
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = prepare(offline=args.synthetic_only)
     synth_path = Path(manifest["synthetic_path"])
@@ -240,17 +477,29 @@ def main():
                 else "untrained_architecture_timing_only"
             )
             if name == "YOLOv8n":
-                detector = YOLODetector(accel)
+                detector = YOLODetector(accel, allow_cpu_fallback=False)
             elif args.custom_weights:
-                detector = YOLODetector(accel, args.custom_weights)
+                detector = YOLODetector(
+                    accel, args.custom_weights, allow_cpu_fallback=False
+                )
                 status = "user_supplied_checkpoint_training_not_independently_verified"
             else:
                 model = build_custom_model(baseline_weights())
                 initialized = ROOT / Path("weights", "custom_initialized_UNTRAINED.pt")
                 model.save(str(initialized))
-                detector = YOLODetector(accel, initialized)
-            complexity = model_complexity(detector.model.model, accel.config.imgsz)
-            detector.warmup()  # profiling and model initialization excluded
+                detector = YOLODetector(accel, initialized, allow_cpu_fallback=False)
+            if not getattr(detector, "is_onnx", False) and isinstance(
+                detector.model.model, torch.nn.Module
+            ):
+                complexity = model_complexity(detector.model.model, accel.config.imgsz)
+            else:
+                complexity = {
+                    "parameters": None,
+                    "gflops_conv_linear": None,
+                    "image_size": accel.config.imgsz,
+                    "profile_batch": 1,
+                    "flops_scope": "skipped_for_onnx_or_non_nn_module",
+                }
             results = benchmark_video(
                 detector,
                 accel,
@@ -258,6 +507,7 @@ def main():
                 args.frames,
                 lanes,
                 save_preview=args.output / f"{name}_preview.jpg",
+                tracker_preset=args.tracker_preset,
             )
             if args.data and (name == "YOLOv8n" or args.custom_weights):
                 results.update(validate_detection(detector, args.data))

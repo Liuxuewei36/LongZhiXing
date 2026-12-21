@@ -79,3 +79,66 @@ def test_reset_starts_fresh_counts():
     tracker = TrafficTracker()
     assert len(tracker.counter.events) == 0
     assert sum(sum(x.values()) for x in tracker.counter.counts.values()) == 0
+
+
+def test_empty_lanes_disables_default_lane_loading_and_counting():
+    counter = LaneCounter(lanes=[])
+    assert counter.lanes == []
+    assert counter.counts == {}
+    assert counter.rows() == []
+    counter.update(track(200, 600), 0, (1000, 1000))
+    counter.update(track(200, 400), 1, (1000, 1000))
+    assert counter.events == []
+    assert counter.counts == {}
+    assert 1 in counter.states
+    assert len(counter.trajectories[1]) == 2
+
+
+def test_tracker_empty_lanes_skips_panel_and_overlay():
+    tracker = TrafficTracker(fps=25, lanes=[])
+    assert tracker.counter.lanes == []
+    frame = np.full((360, 640, 3), 42, dtype=np.uint8)
+
+    tracks = tracker.update([], frame)
+    annotated_empty = tracker.annotate(frame, tracks)
+    assert np.array_equal(annotated_empty, frame)
+
+    det = [[300, 200, 360, 280, 0.95, 2]]
+    tracks = tracker.update(det, frame)
+    annotated = tracker.annotate(frame, tracks)
+    assert tracker.counter.events == []
+    assert tracker.counter.counts == {}
+    assert np.all(annotated[18:140, 18:240] == 42)
+
+
+@pytest.mark.parametrize("bad_fps", [0, -10, float("nan"), float("inf"), False])
+def test_tracker_rejects_invalid_fps(bad_fps):
+    with pytest.raises(ValueError, match="fps"):
+        TrafficTracker(fps=bad_fps)
+
+
+def test_annotate_skips_non_vehicle_classes_and_does_not_leak_trajectories():
+    tracker = TrafficTracker(fps=25, lanes=[])
+    frame = np.full((200, 300, 3), 64, dtype=np.uint8)
+    non_vehicle_and_untracked = np.array(
+        [
+            [20, 20, 80, 90, 99, 0.92, 0],  # class 0 (person), not in CLASS_NAMES
+            [100, 40, 160, 110, 88, 0.88, 2],  # vehicle class, never seen by counter.update
+        ],
+        dtype=np.float32,
+    )
+    rendered = tracker.annotate(frame, non_vehicle_and_untracked)
+    assert 99 not in tracker.counter.trajectories
+    assert 88 not in tracker.counter.trajectories
+    # Class-0 region must remain untouched
+    assert np.all(rendered[15:95, 15:85] == 64)
+
+
+@pytest.mark.parametrize("shape", [(1, 1, 3), (10, 10, 3), (24, 40, 3), (60, 90, 3)])
+def test_annotate_stat_panel_roi_clips_safely_on_small_frames(shape):
+    tracker = TrafficTracker(fps=25)
+    small_frame = np.full(shape, 120, dtype=np.uint8)
+    rendered = tracker.annotate(small_frame, [])
+    assert rendered.shape == shape
+    assert rendered.dtype == np.uint8
+

@@ -91,10 +91,13 @@ class WeightedFusion(nn.Module):
         )
 
     def forward(self, features):
-        """对融合权重归一化后求加权和并细化特征。"""
+        """对融合权重归一化后按静态索引累加并细化特征（消除 ONNX TracerWarning）。"""
         weights = F.relu(self.weights)
         weights = weights / (weights.sum() + 1e-4)
-        return self.refine(sum(w * x for w, x in zip(weights, features)))
+        fused = features[0] * weights[0]
+        for idx in range(1, len(features)):
+            fused = fused + features[idx] * weights[idx]
+        return self.refine(fused)
 
 
 class BiFPN(nn.Module):
@@ -172,19 +175,102 @@ class ResidualBiFPN(nn.Module):
         ]
 
 
+class ChannelGate(nn.Module):
+    """极简无 GroupNorm/无大核空间归约的轻量通道注意力，适配 ONNX Runtime / FP16 低延迟推理。"""
+
+    def __init__(self, channels: int, reduction: int = 8):
+        super().__init__()
+        hidden = max(8, channels // reduction)
+        self.gate = nn.Sequential(
+            nn.AdaptiveAvgPool2d(1),
+            nn.Conv2d(channels, hidden, 1, bias=True),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(hidden, channels, 1, bias=True),
+            nn.Sigmoid(),
+        )
+
+    def forward(self, x):
+        return x * self.gate(x)
+
+
+class SlimResidualBiFPN(nn.Module):
+    """瘦身版残差 BiFPN：剔除高分辨率 P3/P4 重访存 CBAM，仅在低分辨率 P5 挂载轻量注意力。"""
+
+    def __init__(
+        self,
+        in_channels=(64, 128, 256),
+        fusion_channels=48,
+        p5_attn="channel_gate",
+    ):
+        super().__init__()
+        self.fusion = BiFPN(in_channels, fusion_channels)
+        attn_kind = (p5_attn or "channel_gate").strip().lower()
+        if attn_kind == "ema":
+            groups = 8 if fusion_channels % 8 == 0 else 4
+            self.p5_attention = EMA(fusion_channels, groups=groups)
+        elif attn_kind in ("channel_gate", "se", "eca"):
+            self.p5_attention = ChannelGate(fusion_channels)
+        elif attn_kind in ("none", "identity", ""):
+            self.p5_attention = nn.Identity()
+        else:
+            raise ValueError(f"Unsupported SlimResidualBiFPN p5_attn: {p5_attn!r}")
+        self.output = nn.ModuleList(
+            nn.Conv2d(fusion_channels, c, 1) for c in in_channels
+        )
+        self.gates = nn.Parameter(torch.full((len(in_channels),), 0.05))
+
+    def forward(self, features):
+        fused = self.fusion(features)
+        p3_f, p4_f, p5_f = fused[0], fused[1], self.p5_attention(fused[2])
+        refined = (p3_f, p4_f, p5_f)
+        return [
+            x + self.gates[i].tanh() * self.output[i](refined[i])
+            for i, x in enumerate(features)
+        ]
+
+
+CUSTOM_BRANCH_MODULES = (
+    CBAM,
+    EMA,
+    ChannelGate,
+    WeightedFusion,
+    BiFPN,
+    FeatureIndex,
+    ResidualBiFPN,
+    SlimResidualBiFPN,
+)
+
+
+def collect_custom_branch(model):
+    """按模块类型动态收集所有自定义新增分支子树（含内部 BN/Conv）及参数 ID 集合。"""
+    custom_modules = set()
+    custom_param_ids = set()
+    for module in model.modules():
+        if isinstance(module, CUSTOM_BRANCH_MODULES):
+            custom_modules.update(module.modules())
+            custom_param_ids.update(id(param) for param in module.parameters())
+    return custom_modules, custom_param_ids
+
+
 def register_custom_modules():
-    """幂等注册自定义网络解析器，不修改第三方安装文件。"""
+    """幂等向 Ultralytics 模块空间注册本项目全部自定义层与 YAML 解析钩子。"""
+    import ultralytics.nn.modules as ultralytics_modules
     import ultralytics.nn.tasks as tasks
     from ultralytics.nn.modules import Conv, C2f, SPPF, Detect, Concat
+
+    for cls in CUSTOM_BRANCH_MODULES:
+        setattr(tasks, cls.__name__, cls)
+        setattr(ultralytics_modules, cls.__name__, cls)
 
     if getattr(tasks.parse_model, "_traffic_custom", False):
         return
     original = tasks.parse_model
+    custom_layer_names = {cls.__name__ for cls in CUSTOM_BRANCH_MODULES}
 
     def parse_model(config, ch, verbose=True):
-        """解析包含 BiFPN 的模型结构，其余模型委托原始 Ultralytics 解析器。"""
+        """解析包含自定义层的模型结构，其余标准模型委托原始 Ultralytics 解析器。"""
         specs = config["backbone"] + config["head"]
-        if not any(spec[2] in ("BiFPN", "ResidualBiFPN") for spec in specs):
+        if not any(spec[2] in custom_layer_names for spec in specs):
             return original(config, ch, verbose)
         channels, layers, save = [], [], []
         for i, (source, repeats, name, raw_args) in enumerate(specs):
@@ -216,23 +302,31 @@ def register_custom_modules():
                 module, out = FeatureIndex(args[0]), incoming[args[0]]
             elif name == "ResidualBiFPN":
                 module, out = ResidualBiFPN(incoming, args[0]), incoming
+            elif name == "SlimResidualBiFPN":
+                module, out = SlimResidualBiFPN(incoming, *args), incoming
             elif name == "nn.Upsample":
                 module, out = nn.Upsample(*args), incoming
             elif name == "Concat":
                 module, out = Concat(*args), sum(incoming)
-            elif name in ("CBAM", "EMA"):
-                module = {"CBAM": CBAM, "EMA": EMA}[name](incoming, *args)
+            elif name in ("CBAM", "EMA", "ChannelGate"):
+                module = {"CBAM": CBAM, "EMA": EMA, "ChannelGate": ChannelGate}[name](
+                    incoming, *args
+                )
                 out = incoming
             elif name == "Detect":
                 # Explicit YOLOv8 legacy classification convolutions. The newer
                 # Ultralytics default uses depthwise heads with incompatible keys.
+                use_legacy = any(
+                    layer[2] in ("ResidualBiFPN", "SlimResidualBiFPN")
+                    for layer in specs
+                )
                 previous_legacy = Detect.legacy
                 try:
-                    Detect.legacy = any(layer[2] == "ResidualBiFPN" for layer in specs)
+                    Detect.legacy = use_legacy
                     module = Detect(config["nc"], incoming)
                 finally:
                     Detect.legacy = previous_legacy
-                module.legacy = any(layer[2] == "ResidualBiFPN" for layer in specs)
+                module.legacy = use_legacy
                 out = sum(incoming)
             else:
                 raise ValueError(f"Unsupported custom architecture layer: {name}")
@@ -249,24 +343,133 @@ def register_custom_modules():
 
     parse_model._traffic_custom = True
     tasks.parse_model = parse_model
-    for cls in (CBAM, EMA, BiFPN, ResidualBiFPN, FeatureIndex):
-        setattr(tasks, cls.__name__, cls)
 
 
-def build_custom_model(pretrained=None):
-    """按集中式 YAML 构建模型，并迁移主干、颈部及原始检测头权重。"""
+def verify_frozen_layers_transferred(nn_model, transferred_keys, freeze=0):
+    """硬断言被 --freeze 冻结的前缀层参数均成功从预训练权重迁移，严禁冻结随机初始化层。"""
+    freeze_n = int(freeze or 0)
+    if freeze_n <= 0:
+        return
+    if not transferred_keys:
+        raise RuntimeError(
+            f"Refusing to train with freeze={freeze_n} without transferred pretrained weights "
+            "(freezing randomly initialized layers is forbidden)."
+        )
+    seq = getattr(nn_model, "model", None)
+    if seq is None:
+        return
+    unmatched_frozen = []
+    for idx in range(min(freeze_n, len(seq))):
+        prefix = f"model.{idx}."
+        layer_param_keys = [
+            f"{prefix}{name}" for name, _ in seq[idx].named_parameters()
+        ]
+        if not layer_param_keys:
+            continue
+        missing = [k for k in layer_param_keys if k not in transferred_keys]
+        if missing:
+            unmatched_frozen.append((idx, seq[idx].__class__.__name__, len(missing)))
+    if unmatched_frozen:
+        raise RuntimeError(
+            f"Refusing to freeze untransferred/randomly-initialized layers (freeze={freeze_n}): "
+            f"{unmatched_frozen}"
+        )
+
+
+def transfer_pretrained_weights(model, pretrained, *, freeze=0, verbose=False):
+    """显式将预训练权重迁移至目标 YOLO 模型（含移位后的 Detect 检测头），返回并校验迁移比例。"""
     from ultralytics import YOLO
 
     register_custom_modules()
-    model = YOLO(str(MODEL_YAML), task="detect")
-    if pretrained:
-        model.load(str(pretrained))
-        # Detect moved from layer 22 to 26. Explicitly map its compatible weights.
-        source = YOLO(str(pretrained))
-        model.model.model[-1].load_state_dict(
-            source.model.model[-1].state_dict(), strict=True
-        )
+    model.load(str(pretrained))
+    # Prevent Model.train() from re-loading raw path without Detect-index remapping
+    model.overrides["pretrained"] = True
+
+    source = YOLO(str(pretrained), task="detect")
+    src_sd = source.model.state_dict()
+    dst_sd = model.model.state_dict()
+    dst_param_keys = {name for name, _ in model.model.named_parameters()}
+
+    transferred_keys = {
+        k
+        for k in dst_param_keys
+        if k in src_sd and src_sd[k].shape == dst_sd[k].shape
+    }
+
+    # Map Detect head even when custom neck layers shift Detect from index 22 to last index
+    src_head = source.model.model[-1]
+    dst_head = model.model.model[-1]
+    src_head_sd = src_head.state_dict()
+    dst_head_sd = dst_head.state_dict()
+    head_compatible = set(src_head_sd) == set(dst_head_sd) and all(
+        src_head_sd[k].shape == dst_head_sd[k].shape for k in dst_head_sd
+    )
+    if head_compatible:
+        dst_head.load_state_dict(src_head_sd, strict=True)
+        last_idx = len(model.model.model) - 1
+        for sub_name, _ in dst_head.named_parameters():
+            transferred_keys.add(f"model.{last_idx}.{sub_name}")
+
+    if getattr(source, "names", None):
         model.model.names = source.names
+
+    total_params = sum(p.numel() for p in model.model.parameters())
+    matched_params = sum(
+        p.numel()
+        for name, p in model.model.named_parameters()
+        if name in transferred_keys
+    )
+    param_layers_total = 0
+    param_layers_matched = 0
+    for idx, layer in enumerate(model.model.model):
+        p_keys = [f"model.{idx}.{n}" for n, _ in layer.named_parameters()]
+        if not p_keys:
+            continue
+        param_layers_total += 1
+        if all(k in transferred_keys for k in p_keys):
+            param_layers_matched += 1
+
+    verify_frozen_layers_transferred(model.model, transferred_keys, freeze=freeze)
+
+    summary = {
+        "pretrained": str(pretrained),
+        "matched_param_tensors": len(transferred_keys),
+        "total_param_tensors": len(dst_param_keys),
+        "matched_params": int(matched_params),
+        "total_params": int(total_params),
+        "param_match_ratio": round(matched_params / max(1, total_params), 4),
+        "matched_param_layers": param_layers_matched,
+        "total_param_layers": param_layers_total,
+        "head_transferred": bool(head_compatible),
+        "transferred_keys": sorted(transferred_keys),
+    }
+    model.transfer_summary = summary
+    model.model._transferred_param_keys = set(transferred_keys)
+    if verbose:
+        print(
+            f"[Pretrained Transfer] {pretrained} -> {getattr(model, 'model_name', 'custom YAML')}: "
+            f"layers {param_layers_matched}/{param_layers_total}, "
+            f"tensors {len(transferred_keys)}/{len(dst_param_keys)}, "
+            f"params {matched_params:,}/{total_params:,} ({summary['param_match_ratio'] * 100:.1f}%)",
+            flush=True,
+        )
+    return summary
+
+
+def build_custom_model(pretrained=None, model_yaml=None, *, freeze=0, verbose=False):
+    """按指定或默认集中式 YAML 构建模型，并迁移主干、颈部及原始检测头权重。"""
+    from ultralytics import YOLO
+
+    register_custom_modules()
+    target_yaml = MODEL_YAML if model_yaml is None else model_yaml
+    model = YOLO(str(target_yaml), task="detect")
+    model.model_name = str(target_yaml)
+    if pretrained:
+        transfer_pretrained_weights(
+            model, pretrained, freeze=freeze, verbose=verbose
+        )
+    elif int(freeze or 0) > 0:
+        verify_frozen_layers_transferred(model.model, set(), freeze=freeze)
     return model
 
 

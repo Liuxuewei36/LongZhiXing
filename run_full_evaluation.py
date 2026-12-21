@@ -24,15 +24,21 @@ import torch
 import yaml
 from ultralytics import YOLO
 from core.detector import YOLODetector, baseline_weights
-from core.evaluation import DetectionMetrics
+from core.evaluation import DetectionMetrics, compute_dataset_small_recall
 from core.hardware_accel import HardwareAccelerator, processing_frame, mps_available
 from core.lane_tracker import TrafficTracker, CLASS_NAMES
 from core.training import TrafficTransferTrainer
-from models.custom_modules import build_custom_model, model_complexity
+from models.custom_modules import (
+    build_custom_model,
+    model_complexity,
+    register_custom_modules,
+)
+from utils.ablation_io import enforce_split_isolation, upsert_ablation_row
 from utils.prepare_demo_data import build_real_patch_library, generate_textured_traffic
 from configs import (
     CUSTOM_WEIGHTS,
     PROVENANCE,
+    TRACKER_PRESETS,
     TRAINING_RUNS,
     EVALUATION_DATA,
     dataloader_workers,
@@ -134,6 +140,7 @@ def prepare_evaluation_data(folder):
         or source_ids["train"] & source_ids["test"]
         or source_ids["val"] & source_ids["test"]
     )
+    register_custom_modules()
     names = YOLO(str(baseline_weights())).names
     dataset = {
         "path": ".",
@@ -281,10 +288,20 @@ def operating_point_selector(manifest, device, imgsz, lane_tiles=True):
 
 
 def evaluate_model(
-    name, weights, status, video, truth, device, imgsz, out_dir, lane_tiles=True
+    name,
+    weights,
+    status,
+    video,
+    truth,
+    device,
+    imgsz,
+    out_dir,
+    lane_tiles=True,
+    tracker_preset="baseline",
 ):
     """逐帧执行检测、跟踪、计数与同步计时，不跳过失败或慢帧。"""
     print(f"Evaluating {name}: {status}", flush=True)
+    register_custom_modules()
     accel = HardwareAccelerator(device, imgsz)
     detector = YOLODetector(accel, weights, warmup=False, lane_tiles=lane_tiles)
     input_width = int(
@@ -305,8 +322,13 @@ def evaluate_model(
         detector.detect(first, conf=0.001)
     accel.synchronize()
     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-    tracker = TrafficTracker(truth["fps"])
+    tracker = TrafficTracker(truth["fps"], tracker_preset=tracker_preset)
     metrics = DetectionMetrics(confidence=0.25)
+    iou_metrics = [
+        DetectionMetrics(confidence=0.25, iou=float(t))
+        for t in np.linspace(0.5, 0.95, 10)
+    ]
+    small_frames = []
     inference_ms, pipeline_ms, frame_records = [], [], []
     overlay_path = out_dir / f"{name}_annotated.mp4"
     writer = cv2.VideoWriter(
@@ -326,11 +348,11 @@ def evaluate_model(
                 raise RuntimeError(f"Premature EOF at {index}; refusing partial report")
             frame = processing_frame(frame)
             infer_start = perf_counter()
-            # Low floor for confidence-ranked AP; track at the requested .25 operating point.
+            # Low floor for confidence-ranked AP; track using preset det_conf floor.
             predictions = detector.detect(frame, conf=0.001)
             accel.synchronize()
             infer = (perf_counter() - infer_start) * 1000
-            track_predictions = predictions[predictions[:, 4] >= 0.25]
+            track_predictions = predictions[predictions[:, 4] >= tracker.det_conf]
             tracks = tracker.update(track_predictions, frame)
             rendered = tracker.annotate(frame, tracks)
             elapsed = (perf_counter() - start) * 1000
@@ -338,6 +360,11 @@ def evaluate_model(
             pipeline_ms.append(elapsed)
             # Evaluation and file encoding are outside the measured video-processing pipeline.
             metrics.update(predictions, label["objects"])
+            for m_iou in iou_metrics:
+                m_iou.update(predictions, label["objects"])
+            small_frames.append(
+                (predictions, label["objects"], (frame.shape[1], frame.shape[0]))
+            )
             writer.write(rendered)
             frame_records.append(
                 {
@@ -367,6 +394,10 @@ def evaluate_model(
         for cls, value in counts.items()
     )
     detection = metrics.compute()
+    map50_95_pct = float(np.mean([m.compute()["map50_pct"] for m in iou_metrics]))
+    small_rec = compute_dataset_small_recall(
+        small_frames, conf_thres=0.25, class_aware=True
+    )
     result = {
         "model": name,
         "weights_status": status,
@@ -375,6 +406,9 @@ def evaluate_model(
         "hardware": accel.info(),
         **complexity,
         **detection,
+        "map50_95_pct": map50_95_pct,
+        "small_recall": small_rec,
+        "tracker_preset": tracker_preset,
         "inference_mode": f"four_lane_batch_{accel.config.imgsz}"
         if lane_tiles
         else "full_frame",
@@ -583,7 +617,34 @@ def main():
     parser.add_argument(
         "--uniform-lr", action="store_true", help="Reproduce the earlier uniform-lr run"
     )
+    parser.add_argument(
+        "--tracker-preset",
+        choices=sorted(TRACKER_PRESETS),
+        default="baseline",
+        help="Centralized tracker preset from configs.TRACKER_PRESETS (default: baseline)",
+    )
+    parser.add_argument("--exp-id", help="Optional experiment ID for ablation CSV upsert")
+    parser.add_argument("--model-name", help="Optional display model_name for ablation CSV")
+    parser.add_argument("--notes", help="Optional notes cell for ablation CSV")
+    parser.add_argument(
+        "--ablation-csv",
+        type=project_path,
+        help="Target ablation CSV (defaults to ablation_summary.csv on holdout)",
+    )
+    parser.add_argument(
+        "--allow-holdout",
+        action="store_true",
+        help="Required when --exp-id writes test_traffic.mp4 (holdout) metrics to ablation CSV",
+    )
     args = parser.parse_args()
+    target_ablation_csv = None
+    if args.exp_id:
+        target_ablation_csv = enforce_split_isolation(
+            EVALUATION_DATA / "test_traffic.mp4",
+            split="holdout",
+            allow_holdout=args.allow_holdout,
+            ablation_csv=args.ablation_csv,
+        )
     if (
         not args.retrain
         and not args.custom_weights
@@ -792,6 +853,7 @@ def main():
                 args.imgsz,
                 args.output,
                 lane_tiles=not args.full_frame,
+                tracker_preset=args.tracker_preset,
             )
         )
     report["all_models_passed"] = all(
@@ -799,6 +861,28 @@ def main():
     )
     report["evaluation_completed"] = True
     write_reports(report, args.output)
+    if args.exp_id and target_ablation_csv is not None:
+        chosen = (
+            report["models"][0]
+            if (args.model_name and args.model_name.strip().lower() == "yolov8n")
+            else report["models"][-1]
+        )
+        upsert_ablation_row(
+            args.exp_id,
+            csv_path=target_ablation_csv,
+            model_name=args.model_name or chosen["model"],
+            imgsz=args.imgsz,
+            params_m=chosen["parameters"] / 1e6 if chosen.get("parameters") else None,
+            gflops=chosen.get("gflops_conv_linear"),
+            map50=chosen["map50_pct"] / 100.0 if chosen.get("map50_pct") is not None else None,
+            map50_95=(
+                chosen["map50_95_pct"] / 100.0
+                if chosen.get("map50_95_pct") is not None
+                else None
+            ),
+            small_recall=chosen.get("small_recall"),
+            notes=args.notes,
+        )
     print(
         json.dumps(
             portable_data(

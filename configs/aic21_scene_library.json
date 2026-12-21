@@ -1,0 +1,2734 @@
+{
+  "schema_version": 1,
+  "scope": "Known-camera deployment library. Includes all 20 reference views including previous heldout cameras; not an unseen-camera protocol. On/off ramps other.",
+  "scenes": {
+    "1": {
+      "camera": 1,
+      "reference": "cam_1.jpg",
+      "screenshot_size": [
+        1280,
+        960
+      ],
+      "roi_normalized": [
+        [
+          0.00078125,
+          0.15625
+        ],
+        [
+          0.659375,
+          0.1
+        ],
+        [
+          0.99765625,
+          0.28854166666666664
+        ],
+        [
+          0.99765625,
+          0.78125
+        ],
+        [
+          0.0015625,
+          0.7114583333333333
+        ]
+      ],
+      "description": "highway on ramp, off ramp and normal segments\nnormal camera\n\nmovement 1: highway through movement \nmovement 2: highway through movement\nmovement 3: highway on ramp\nmovement 4: highway off ramp\n\nnote:\nmovement 2 only counts the through traffic, not including the merging traffic from movement 3.",
+      "source": "official arrow image manually digitized for Stage9 known-scene deployment; approximate, not official coordinate GT",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.725,
+              0.152
+            ],
+            [
+              0.031,
+              0.281333
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.05,
+              0.373333
+            ],
+            [
+              0.778,
+              0.201333
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "other",
+          "points": [
+            [
+              0.925,
+              0.469333
+            ],
+            [
+              0.63,
+              0.436
+            ],
+            [
+              0.476,
+              0.402667
+            ],
+            [
+              0.436,
+              0.38
+            ],
+            [
+              0.432,
+              0.362667
+            ],
+            [
+              0.449,
+              0.34
+            ]
+          ]
+        },
+        {
+          "moi_id": 4,
+          "movement": "other",
+          "points": [
+            [
+              0.04,
+              0.510667
+            ],
+            [
+              0.365,
+              0.510667
+            ],
+            [
+              0.697,
+              0.524
+            ]
+          ]
+        }
+      ]
+    },
+    "2": {
+      "camera": 2,
+      "reference": "cam_2.jpg",
+      "screenshot_size": [
+        1280,
+        720
+      ],
+      "roi_normalized": [
+        [
+          0.00078125,
+          0.03611111111111111
+        ],
+        [
+          0.58671875,
+          0.03333333333333333
+        ],
+        [
+          0.99765625,
+          0.20694444444444443
+        ],
+        [
+          0.9984375,
+          0.9972222222222222
+        ],
+        [
+          0.0015625,
+          0.9958333333333333
+        ]
+      ],
+      "description": "highway on ramp, off ramp and normal segments\nlong range PTZ camera\n\nmovement 1: highway through movement \nmovement 2: highway through movement\nmovement 3: highway off ramp\nmovement 4: highway on ramp",
+      "source": "official arrow image manually digitized for Stage9 known-scene deployment; approximate, not official coordinate GT",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.729,
+              0.122776
+            ],
+            [
+              0.027,
+              0.599644
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.115,
+              0.827402
+            ],
+            [
+              0.789,
+              0.147687
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "other",
+          "points": [
+            [
+              0.676,
+              0.096085
+            ],
+            [
+              0.041,
+              0.161922
+            ]
+          ]
+        },
+        {
+          "moi_id": 4,
+          "movement": "other",
+          "points": [
+            [
+              0.99,
+              0.492883
+            ],
+            [
+              0.935,
+              0.402135
+            ],
+            [
+              0.899,
+              0.318505
+            ],
+            [
+              0.889,
+              0.254448
+            ],
+            [
+              0.901,
+              0.192171
+            ]
+          ]
+        }
+      ]
+    },
+    "3": {
+      "camera": 3,
+      "reference": "cam_3.jpg",
+      "screenshot_size": [
+        1280,
+        720
+      ],
+      "roi_normalized": [
+        [
+          0.00078125,
+          0.2652777777777778
+        ],
+        [
+          0.99921875,
+          0.11944444444444445
+        ],
+        [
+          0.9984375,
+          0.8652777777777778
+        ],
+        [
+          0.00078125,
+          0.8736111111111111
+        ]
+      ],
+      "description": "highway on ramp, off ramp and normal segments\nlong range PTZ camera\n\nmovement 1: highway through movement \nmovement 2: highway through movement\nmovement 3: highway off ramp\nmovement 4: highway on ramp\n\nnote:\nmovement 2 only counts the through traffic, not including the merging traffic from movement 4.",
+      "source": "official arrow image manually digitized for Stage9 known-scene deployment; approximate, not official coordinate GT",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.935,
+              0.227758
+            ],
+            [
+              0.021,
+              0.491103
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.043,
+              0.631673
+            ],
+            [
+              0.976,
+              0.323843
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "other",
+          "points": [
+            [
+              0.046,
+              0.701068
+            ],
+            [
+              0.235,
+              0.660142
+            ],
+            [
+              0.52,
+              0.66548
+            ],
+            [
+              0.807,
+              0.679715
+            ]
+          ]
+        },
+        {
+          "moi_id": 4,
+          "movement": "other",
+          "points": [
+            [
+              0.939,
+              0.649466
+            ],
+            [
+              0.737,
+              0.644128
+            ],
+            [
+              0.601,
+              0.631673
+            ],
+            [
+              0.547,
+              0.613879
+            ],
+            [
+              0.526,
+              0.585409
+            ],
+            [
+              0.535,
+              0.553381
+            ],
+            [
+              0.567,
+              0.510676
+            ]
+          ]
+        }
+      ]
+    },
+    "4": {
+      "camera": 4,
+      "reference": "cam_4.jpg",
+      "screenshot_size": [
+        1280,
+        960
+      ],
+      "roi_normalized": [
+        [
+          0.00078125,
+          0.20625
+        ],
+        [
+          0.2671875,
+          0.12083333333333333
+        ],
+        [
+          0.5859375,
+          0.084375
+        ],
+        [
+          0.99921875,
+          0.275
+        ],
+        [
+          0.9984375,
+          0.9958333333333333
+        ],
+        [
+          0.0,
+          0.9958333333333333
+        ]
+      ],
+      "description": "four-leg signalized Intersection\nfisheye camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement\n\nnote:\nU-turns are not counted.",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "right",
+          "points": [
+            [
+              0.12,
+              0.16
+            ],
+            [
+              0.14,
+              0.19
+            ],
+            [
+              0.12,
+              0.21
+            ],
+            [
+              0.07,
+              0.24
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.19,
+              0.16
+            ],
+            [
+              0.26,
+              0.23
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "left",
+          "points": [
+            [
+              0.2,
+              0.16
+            ],
+            [
+              0.25,
+              0.19
+            ],
+            [
+              0.32,
+              0.2
+            ],
+            [
+              0.38,
+              0.2
+            ]
+          ]
+        },
+        {
+          "moi_id": 4,
+          "movement": "right",
+          "points": [
+            [
+              0.53,
+              0.11
+            ],
+            [
+              0.46,
+              0.12
+            ],
+            [
+              0.38,
+              0.12
+            ],
+            [
+              0.33,
+              0.13
+            ]
+          ]
+        },
+        {
+          "moi_id": 5,
+          "movement": "straight",
+          "points": [
+            [
+              0.63,
+              0.13
+            ],
+            [
+              0.43,
+              0.15
+            ]
+          ]
+        },
+        {
+          "moi_id": 6,
+          "movement": "left",
+          "points": [
+            [
+              0.59,
+              0.15
+            ],
+            [
+              0.53,
+              0.17
+            ],
+            [
+              0.51,
+              0.21
+            ],
+            [
+              0.53,
+              0.26
+            ]
+          ]
+        },
+        {
+          "moi_id": 7,
+          "movement": "right",
+          "points": [
+            [
+              0.96,
+              0.46
+            ],
+            [
+              0.84,
+              0.4
+            ],
+            [
+              0.8,
+              0.34
+            ],
+            [
+              0.8,
+              0.3
+            ],
+            [
+              0.84,
+              0.25
+            ]
+          ]
+        },
+        {
+          "moi_id": 8,
+          "movement": "straight",
+          "points": [
+            [
+              0.98,
+              0.52
+            ],
+            [
+              0.68,
+              0.36
+            ]
+          ]
+        },
+        {
+          "moi_id": 9,
+          "movement": "left",
+          "points": [
+            [
+              0.98,
+              0.56
+            ],
+            [
+              0.81,
+              0.46
+            ],
+            [
+              0.66,
+              0.39
+            ],
+            [
+              0.6,
+              0.38
+            ],
+            [
+              0.55,
+              0.39
+            ]
+          ]
+        },
+        {
+          "moi_id": 10,
+          "movement": "right",
+          "points": [
+            [
+              0.07,
+              0.86
+            ],
+            [
+              0.25,
+              0.77
+            ],
+            [
+              0.42,
+              0.71
+            ],
+            [
+              0.57,
+              0.7
+            ],
+            [
+              0.74,
+              0.73
+            ]
+          ]
+        },
+        {
+          "moi_id": 11,
+          "movement": "straight",
+          "points": [
+            [
+              0.04,
+              0.62
+            ],
+            [
+              0.4,
+              0.39
+            ]
+          ]
+        },
+        {
+          "moi_id": 12,
+          "movement": "left",
+          "points": [
+            [
+              0.05,
+              0.5
+            ],
+            [
+              0.19,
+              0.42
+            ],
+            [
+              0.28,
+              0.35
+            ],
+            [
+              0.32,
+              0.3
+            ],
+            [
+              0.3,
+              0.24
+            ]
+          ]
+        }
+      ]
+    },
+    "5": {
+      "camera": 5,
+      "reference": "cam_5.jpg",
+      "screenshot_size": [
+        1280,
+        960
+      ],
+      "roi_normalized": [
+        [
+          0.00078125,
+          0.28854166666666664
+        ],
+        [
+          0.3515625,
+          0.103125
+        ],
+        [
+          0.46796875,
+          0.1
+        ],
+        [
+          0.915625,
+          0.2916666666666667
+        ],
+        [
+          0.75,
+          0.9947916666666666
+        ],
+        [
+          0.0,
+          0.9958333333333333
+        ]
+      ],
+      "description": "four-leg signalized Intersection\nfisheye camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement\n\nnote:\nU-turns are not counted.",
+      "source": "official arrow image manually digitized for Stage9 known-scene deployment; approximate, not official coordinate GT",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "right",
+          "points": [
+            [
+              0.057,
+              0.258667
+            ],
+            [
+              0.08,
+              0.296
+            ],
+            [
+              0.086,
+              0.318667
+            ],
+            [
+              0.071,
+              0.353333
+            ],
+            [
+              0.039,
+              0.396
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.136,
+              0.232
+            ],
+            [
+              0.271,
+              0.353333
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "left",
+          "points": [
+            [
+              0.188,
+              0.213333
+            ],
+            [
+              0.239,
+              0.246667
+            ],
+            [
+              0.292,
+              0.268
+            ],
+            [
+              0.329,
+              0.265333
+            ],
+            [
+              0.357,
+              0.250667
+            ]
+          ]
+        },
+        {
+          "moi_id": 4,
+          "movement": "right",
+          "points": [
+            [
+              0.475,
+              0.144
+            ],
+            [
+              0.427,
+              0.165333
+            ],
+            [
+              0.374,
+              0.178667
+            ],
+            [
+              0.29,
+              0.181333
+            ]
+          ]
+        },
+        {
+          "moi_id": 5,
+          "movement": "straight",
+          "points": [
+            [
+              0.5,
+              0.149333
+            ],
+            [
+              0.379,
+              0.201333
+            ]
+          ]
+        },
+        {
+          "moi_id": 6,
+          "movement": "left",
+          "points": [
+            [
+              0.536,
+              0.153333
+            ],
+            [
+              0.481,
+              0.181333
+            ],
+            [
+              0.45,
+              0.216
+            ],
+            [
+              0.44,
+              0.248
+            ],
+            [
+              0.454,
+              0.312
+            ]
+          ]
+        },
+        {
+          "moi_id": 7,
+          "movement": "right",
+          "points": [
+            [
+              0.842,
+              0.462667
+            ],
+            [
+              0.761,
+              0.405333
+            ],
+            [
+              0.718,
+              0.357333
+            ],
+            [
+              0.704,
+              0.318667
+            ],
+            [
+              0.708,
+              0.274667
+            ],
+            [
+              0.736,
+              0.213333
+            ]
+          ]
+        },
+        {
+          "moi_id": 8,
+          "movement": "straight",
+          "points": [
+            [
+              0.785,
+              0.502667
+            ],
+            [
+              0.551,
+              0.334667
+            ]
+          ]
+        },
+        {
+          "moi_id": 9,
+          "movement": "left",
+          "points": [
+            [
+              0.762,
+              0.568
+            ],
+            [
+              0.645,
+              0.486667
+            ],
+            [
+              0.551,
+              0.433333
+            ],
+            [
+              0.483,
+              0.414667
+            ],
+            [
+              0.446,
+              0.416
+            ],
+            [
+              0.413,
+              0.425333
+            ]
+          ]
+        },
+        {
+          "moi_id": 10,
+          "movement": "right",
+          "points": [
+            [
+              0.075,
+              0.876
+            ],
+            [
+              0.169,
+              0.824
+            ],
+            [
+              0.237,
+              0.797333
+            ],
+            [
+              0.295,
+              0.788
+            ],
+            [
+              0.381,
+              0.8
+            ],
+            [
+              0.469,
+              0.829333
+            ],
+            [
+              0.56,
+              0.870667
+            ]
+          ]
+        },
+        {
+          "moi_id": 11,
+          "movement": "straight",
+          "points": [
+            [
+              0.04,
+              0.702667
+            ],
+            [
+              0.245,
+              0.5
+            ]
+          ]
+        },
+        {
+          "moi_id": 12,
+          "movement": "left",
+          "points": [
+            [
+              0.024,
+              0.613333
+            ],
+            [
+              0.107,
+              0.538667
+            ],
+            [
+              0.155,
+              0.478667
+            ],
+            [
+              0.178,
+              0.434667
+            ],
+            [
+              0.188,
+              0.374667
+            ]
+          ]
+        }
+      ]
+    },
+    "6": {
+      "camera": 6,
+      "reference": "cam_6.jpg",
+      "screenshot_size": [
+        1280,
+        960
+      ],
+      "roi_normalized": [
+        [
+          0.00078125,
+          0.2760416666666667
+        ],
+        [
+          0.3875,
+          0.13229166666666667
+        ],
+        [
+          0.61953125,
+          0.16875
+        ],
+        [
+          0.9984375,
+          0.471875
+        ],
+        [
+          0.99921875,
+          0.996875
+        ],
+        [
+          0.0,
+          0.9958333333333333
+        ]
+      ],
+      "description": "four-leg signalized Intersection\nfisheye camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement\n\nnote:\nU-turns are not counted.",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "right",
+          "points": [
+            [
+              0.15,
+              0.19
+            ],
+            [
+              0.16,
+              0.24
+            ],
+            [
+              0.14,
+              0.27
+            ],
+            [
+              0.1,
+              0.3
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.17,
+              0.2
+            ],
+            [
+              0.26,
+              0.29
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "left",
+          "points": [
+            [
+              0.22,
+              0.2
+            ],
+            [
+              0.3,
+              0.25
+            ],
+            [
+              0.38,
+              0.27
+            ]
+          ]
+        },
+        {
+          "moi_id": 4,
+          "movement": "right",
+          "points": [
+            [
+              0.67,
+              0.22
+            ],
+            [
+              0.58,
+              0.23
+            ],
+            [
+              0.51,
+              0.22
+            ],
+            [
+              0.45,
+              0.21
+            ]
+          ]
+        },
+        {
+          "moi_id": 5,
+          "movement": "straight",
+          "points": [
+            [
+              0.71,
+              0.25
+            ],
+            [
+              0.53,
+              0.27
+            ]
+          ]
+        },
+        {
+          "moi_id": 6,
+          "movement": "left",
+          "points": [
+            [
+              0.75,
+              0.29
+            ],
+            [
+              0.66,
+              0.31
+            ],
+            [
+              0.62,
+              0.35
+            ],
+            [
+              0.6,
+              0.41
+            ]
+          ]
+        },
+        {
+          "moi_id": 7,
+          "movement": "right",
+          "points": [
+            [
+              0.99,
+              0.69
+            ],
+            [
+              0.91,
+              0.6
+            ],
+            [
+              0.86,
+              0.53
+            ],
+            [
+              0.86,
+              0.47
+            ],
+            [
+              0.9,
+              0.4
+            ]
+          ]
+        },
+        {
+          "moi_id": 8,
+          "movement": "straight",
+          "points": [
+            [
+              0.95,
+              0.76
+            ],
+            [
+              0.7,
+              0.49
+            ]
+          ]
+        },
+        {
+          "moi_id": 9,
+          "movement": "left",
+          "points": [
+            [
+              0.97,
+              0.84
+            ],
+            [
+              0.83,
+              0.72
+            ],
+            [
+              0.7,
+              0.61
+            ],
+            [
+              0.62,
+              0.57
+            ],
+            [
+              0.54,
+              0.58
+            ]
+          ]
+        },
+        {
+          "moi_id": 10,
+          "movement": "right",
+          "points": [
+            [
+              0.02,
+              0.63
+            ],
+            [
+              0.16,
+              0.63
+            ],
+            [
+              0.29,
+              0.68
+            ],
+            [
+              0.42,
+              0.77
+            ]
+          ]
+        },
+        {
+          "moi_id": 11,
+          "movement": "straight",
+          "points": [
+            [
+              0.03,
+              0.56
+            ],
+            [
+              0.27,
+              0.48
+            ]
+          ]
+        },
+        {
+          "moi_id": 12,
+          "movement": "left",
+          "points": [
+            [
+              0.05,
+              0.48
+            ],
+            [
+              0.16,
+              0.44
+            ],
+            [
+              0.21,
+              0.4
+            ],
+            [
+              0.23,
+              0.35
+            ]
+          ]
+        }
+      ]
+    },
+    "7": {
+      "camera": 7,
+      "reference": "cam_7.jpg",
+      "screenshot_size": [
+        1280,
+        960
+      ],
+      "roi_normalized": [
+        [
+          0.0015625,
+          0.4322916666666667
+        ],
+        [
+          0.32890625,
+          0.40208333333333335
+        ],
+        [
+          0.99765625,
+          0.4875
+        ],
+        [
+          0.99921875,
+          0.7458333333333333
+        ],
+        [
+          0.0015625,
+          0.6208333333333333
+        ]
+      ],
+      "description": "four-leg signalized Intersection\nlong range PTZ camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement\n\nnote:\nU-turns are not counted.",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "right",
+          "points": [
+            [
+              0.39,
+              0.45
+            ],
+            [
+              0.38,
+              0.47
+            ],
+            [
+              0.36,
+              0.48
+            ],
+            [
+              0.33,
+              0.48
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.43,
+              0.44
+            ],
+            [
+              0.39,
+              0.51
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "left",
+          "points": [
+            [
+              0.45,
+              0.45
+            ],
+            [
+              0.45,
+              0.49
+            ],
+            [
+              0.47,
+              0.51
+            ],
+            [
+              0.5,
+              0.51
+            ]
+          ]
+        },
+        {
+          "moi_id": 4,
+          "movement": "right",
+          "points": [
+            [
+              0.89,
+              0.59
+            ],
+            [
+              0.81,
+              0.56
+            ],
+            [
+              0.78,
+              0.54
+            ],
+            [
+              0.79,
+              0.5
+            ]
+          ]
+        },
+        {
+          "moi_id": 5,
+          "movement": "straight",
+          "points": [
+            [
+              0.9,
+              0.58
+            ],
+            [
+              0.77,
+              0.56
+            ]
+          ]
+        },
+        {
+          "moi_id": 6,
+          "movement": "left",
+          "points": [
+            [
+              0.89,
+              0.6
+            ],
+            [
+              0.81,
+              0.59
+            ],
+            [
+              0.77,
+              0.6
+            ],
+            [
+              0.75,
+              0.62
+            ]
+          ]
+        },
+        {
+          "moi_id": 7,
+          "movement": "right",
+          "points": [
+            [
+              0.68,
+              0.69
+            ],
+            [
+              0.69,
+              0.65
+            ],
+            [
+              0.71,
+              0.64
+            ],
+            [
+              0.74,
+              0.64
+            ]
+          ]
+        },
+        {
+          "moi_id": 8,
+          "movement": "straight",
+          "points": [
+            [
+              0.65,
+              0.68
+            ],
+            [
+              0.67,
+              0.56
+            ]
+          ]
+        },
+        {
+          "moi_id": 9,
+          "movement": "left",
+          "points": [
+            [
+              0.62,
+              0.67
+            ],
+            [
+              0.63,
+              0.61
+            ],
+            [
+              0.61,
+              0.59
+            ],
+            [
+              0.58,
+              0.58
+            ]
+          ]
+        },
+        {
+          "moi_id": 10,
+          "movement": "right",
+          "points": [
+            [
+              0.16,
+              0.55
+            ],
+            [
+              0.21,
+              0.56
+            ],
+            [
+              0.22,
+              0.57
+            ],
+            [
+              0.2,
+              0.59
+            ]
+          ]
+        },
+        {
+          "moi_id": 11,
+          "movement": "straight",
+          "points": [
+            [
+              0.12,
+              0.53
+            ],
+            [
+              0.25,
+              0.53
+            ]
+          ]
+        },
+        {
+          "moi_id": 12,
+          "movement": "left",
+          "points": [
+            [
+              0.13,
+              0.51
+            ],
+            [
+              0.23,
+              0.51
+            ],
+            [
+              0.27,
+              0.5
+            ],
+            [
+              0.29,
+              0.47
+            ]
+          ]
+        }
+      ]
+    },
+    "8": {
+      "camera": 8,
+      "reference": "cam_8.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0015625,
+          0.2777777777777778
+        ],
+        [
+          0.5369791666666667,
+          0.001851851851851852
+        ],
+        [
+          0.8161458333333333,
+          0.1638888888888889
+        ],
+        [
+          0.9963541666666667,
+          0.5333333333333333
+        ],
+        [
+          0.9984375,
+          0.9944444444444445
+        ],
+        [
+          0.0005208333333333333,
+          0.9962962962962963
+        ]
+      ],
+      "description": "three-leg allway-stop interction\nfisheye camera\n\nmovement 1: through movement\nmovement 2: left-turning movement\nmovement 3: right-turning movement\nmovement 4: left-turning movement\nmovement 5: right_turning movement\nmovement 6: through movement",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.59,
+              0.07
+            ],
+            [
+              0.43,
+              0.18
+            ],
+            [
+              0.29,
+              0.24
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "left",
+          "points": [
+            [
+              0.61,
+              0.09
+            ],
+            [
+              0.56,
+              0.17
+            ],
+            [
+              0.56,
+              0.25
+            ],
+            [
+              0.6,
+              0.37
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "right",
+          "points": [
+            [
+              0.96,
+              0.66
+            ],
+            [
+              0.87,
+              0.53
+            ],
+            [
+              0.81,
+              0.44
+            ],
+            [
+              0.79,
+              0.31
+            ]
+          ]
+        },
+        {
+          "moi_id": 4,
+          "movement": "left",
+          "points": [
+            [
+              0.98,
+              0.74
+            ],
+            [
+              0.84,
+              0.63
+            ],
+            [
+              0.73,
+              0.56
+            ],
+            [
+              0.64,
+              0.52
+            ]
+          ]
+        },
+        {
+          "moi_id": 5,
+          "movement": "right",
+          "points": [
+            [
+              0.03,
+              0.63
+            ],
+            [
+              0.19,
+              0.6
+            ],
+            [
+              0.33,
+              0.64
+            ],
+            [
+              0.47,
+              0.75
+            ]
+          ]
+        },
+        {
+          "moi_id": 6,
+          "movement": "straight",
+          "points": [
+            [
+              0.02,
+              0.55
+            ],
+            [
+              0.23,
+              0.44
+            ],
+            [
+              0.4,
+              0.32
+            ]
+          ]
+        }
+      ]
+    },
+    "9": {
+      "camera": 9,
+      "reference": "cam_9.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0020833333333333333,
+          0.25
+        ],
+        [
+          0.5395833333333333,
+          0.12222222222222222
+        ],
+        [
+          0.9979166666666667,
+          0.25925925925925924
+        ],
+        [
+          0.9989583333333333,
+          0.9962962962962963
+        ],
+        [
+          0.0,
+          0.9944444444444445
+        ]
+      ],
+      "description": "four-leg allway-stop interction\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\nmovement 4: right-turning movement\nmovement 5: through movement\nmovement 6: left-turning movement\nmovement 7: right-turning movement\nmovement 8: through movement\nmovement 9: left-turning movement\nmovement 10: right-turning movement\nmovement 11: through movement\nmovement 12: left-turning movement",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "right",
+          "points": [
+            [
+              0.09,
+              0.33
+            ],
+            [
+              0.17,
+              0.38
+            ],
+            [
+              0.19,
+              0.42
+            ],
+            [
+              0.11,
+              0.48
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.11,
+              0.3
+            ],
+            [
+              0.33,
+              0.39
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "left",
+          "points": [
+            [
+              0.16,
+              0.28
+            ],
+            [
+              0.28,
+              0.33
+            ],
+            [
+              0.34,
+              0.33
+            ],
+            [
+              0.39,
+              0.3
+            ]
+          ]
+        },
+        {
+          "moi_id": 4,
+          "movement": "right",
+          "points": [
+            [
+              0.65,
+              0.18
+            ],
+            [
+              0.52,
+              0.26
+            ],
+            [
+              0.43,
+              0.27
+            ]
+          ]
+        },
+        {
+          "moi_id": 5,
+          "movement": "straight",
+          "points": [
+            [
+              0.7,
+              0.2
+            ],
+            [
+              0.5,
+              0.33
+            ]
+          ]
+        },
+        {
+          "moi_id": 6,
+          "movement": "left",
+          "points": [
+            [
+              0.72,
+              0.23
+            ],
+            [
+              0.64,
+              0.3
+            ],
+            [
+              0.61,
+              0.36
+            ],
+            [
+              0.62,
+              0.4
+            ]
+          ]
+        },
+        {
+          "moi_id": 7,
+          "movement": "right",
+          "points": [
+            [
+              0.97,
+              0.45
+            ],
+            [
+              0.86,
+              0.42
+            ],
+            [
+              0.81,
+              0.37
+            ],
+            [
+              0.8,
+              0.33
+            ],
+            [
+              0.81,
+              0.28
+            ]
+          ]
+        },
+        {
+          "moi_id": 8,
+          "movement": "straight",
+          "points": [
+            [
+              0.97,
+              0.49
+            ],
+            [
+              0.69,
+              0.41
+            ]
+          ]
+        },
+        {
+          "moi_id": 9,
+          "movement": "left",
+          "points": [
+            [
+              0.94,
+              0.54
+            ],
+            [
+              0.78,
+              0.49
+            ],
+            [
+              0.69,
+              0.5
+            ],
+            [
+              0.63,
+              0.58
+            ]
+          ]
+        },
+        {
+          "moi_id": 10,
+          "movement": "right",
+          "points": [
+            [
+              0.21,
+              0.88
+            ],
+            [
+              0.36,
+              0.76
+            ],
+            [
+              0.47,
+              0.72
+            ],
+            [
+              0.6,
+              0.74
+            ]
+          ]
+        },
+        {
+          "moi_id": 11,
+          "movement": "straight",
+          "points": [
+            [
+              0.17,
+              0.83
+            ],
+            [
+              0.44,
+              0.57
+            ]
+          ]
+        },
+        {
+          "moi_id": 12,
+          "movement": "left",
+          "points": [
+            [
+              0.12,
+              0.79
+            ],
+            [
+              0.23,
+              0.69
+            ],
+            [
+              0.3,
+              0.62
+            ],
+            [
+              0.31,
+              0.55
+            ],
+            [
+              0.28,
+              0.5
+            ]
+          ]
+        }
+      ]
+    },
+    "10": {
+      "camera": 10,
+      "reference": "cam_10.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0010416666666666667,
+          0.2111111111111111
+        ],
+        [
+          0.9979166666666667,
+          0.2777777777777778
+        ],
+        [
+          0.9979166666666667,
+          0.9962962962962963
+        ],
+        [
+          0.0010416666666666667,
+          0.9944444444444445
+        ]
+      ],
+      "description": "Intersection Single Approach with separate right-turning lane and separate left-turning lane\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\n\nnote: \nU-turns are not counted.",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "right",
+          "points": [
+            [
+              0.28,
+              0.34
+            ],
+            [
+              0.22,
+              0.45
+            ],
+            [
+              0.16,
+              0.53
+            ],
+            [
+              0.08,
+              0.57
+            ],
+            [
+              0.01,
+              0.59
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.36,
+              0.35
+            ],
+            [
+              0.3,
+              0.55
+            ],
+            [
+              0.26,
+              0.76
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "left",
+          "points": [
+            [
+              0.47,
+              0.35
+            ],
+            [
+              0.46,
+              0.48
+            ],
+            [
+              0.48,
+              0.59
+            ],
+            [
+              0.57,
+              0.66
+            ],
+            [
+              0.68,
+              0.7
+            ],
+            [
+              0.76,
+              0.72
+            ]
+          ]
+        }
+      ]
+    },
+    "11": {
+      "camera": 11,
+      "reference": "cam_11.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0010416666666666667,
+          0.2740740740740741
+        ],
+        [
+          0.9979166666666667,
+          0.2833333333333333
+        ],
+        [
+          0.9989583333333333,
+          0.9962962962962963
+        ],
+        [
+          0.0,
+          0.9925925925925926
+        ]
+      ],
+      "description": "Intersection Single Approach with separate right-turning lane and separate left-turning lane\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\n\nnote: \nU-turns are not counted.",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "right",
+          "points": [
+            [
+              0.23,
+              0.38
+            ],
+            [
+              0.18,
+              0.46
+            ],
+            [
+              0.13,
+              0.54
+            ],
+            [
+              0.06,
+              0.59
+            ],
+            [
+              0.01,
+              0.61
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.31,
+              0.39
+            ],
+            [
+              0.26,
+              0.59
+            ],
+            [
+              0.22,
+              0.75
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "left",
+          "points": [
+            [
+              0.39,
+              0.37
+            ],
+            [
+              0.39,
+              0.49
+            ],
+            [
+              0.42,
+              0.57
+            ],
+            [
+              0.49,
+              0.64
+            ],
+            [
+              0.62,
+              0.7
+            ]
+          ]
+        }
+      ]
+    },
+    "12": {
+      "camera": 12,
+      "reference": "cam_12.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0020833333333333333,
+          0.15925925925925927
+        ],
+        [
+          0.7927083333333333,
+          0.18333333333333332
+        ],
+        [
+          0.9979166666666667,
+          0.28888888888888886
+        ],
+        [
+          0.9979166666666667,
+          0.9962962962962963
+        ],
+        [
+          0.0010416666666666667,
+          0.9944444444444445
+        ]
+      ],
+      "description": "Intersection Single Approach with shared right-turning lane and separate left-turning lane\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement\n\nnote: \nU-turns are not counted.",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "right",
+          "points": [
+            [
+              0.32,
+              0.24
+            ],
+            [
+              0.26,
+              0.33
+            ],
+            [
+              0.2,
+              0.38
+            ],
+            [
+              0.08,
+              0.41
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.35,
+              0.21
+            ],
+            [
+              0.27,
+              0.49
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "left",
+          "points": [
+            [
+              0.43,
+              0.24
+            ],
+            [
+              0.43,
+              0.34
+            ],
+            [
+              0.47,
+              0.41
+            ],
+            [
+              0.54,
+              0.45
+            ],
+            [
+              0.6,
+              0.47
+            ]
+          ]
+        }
+      ]
+    },
+    "13": {
+      "camera": 13,
+      "reference": "cam_13.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0010416666666666667,
+          0.11666666666666667
+        ],
+        [
+          0.9979166666666667,
+          0.08148148148148149
+        ],
+        [
+          0.9989583333333333,
+          0.9962962962962963
+        ],
+        [
+          0.0010416666666666667,
+          0.9944444444444445
+        ]
+      ],
+      "description": "Intersection Single Approach with shared right-turning lane and separate left-turning lane\nnormal camera\n\nmovement 1: right-turning movement\nmovement 2: through movement\nmovement 3: left-turning movement",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "right",
+          "points": [
+            [
+              0.31,
+              0.32
+            ],
+            [
+              0.34,
+              0.37
+            ],
+            [
+              0.34,
+              0.4
+            ],
+            [
+              0.3,
+              0.43
+            ],
+            [
+              0.2,
+              0.45
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.39,
+              0.32
+            ],
+            [
+              0.46,
+              0.67
+            ]
+          ]
+        },
+        {
+          "moi_id": 3,
+          "movement": "left",
+          "points": [
+            [
+              0.48,
+              0.32
+            ],
+            [
+              0.54,
+              0.42
+            ],
+            [
+              0.64,
+              0.49
+            ],
+            [
+              0.73,
+              0.54
+            ],
+            [
+              0.83,
+              0.57
+            ]
+          ]
+        }
+      ]
+    },
+    "14": {
+      "camera": 14,
+      "reference": "cam_14.jpg",
+      "screenshot_size": [
+        2560,
+        1920
+      ],
+      "roi_normalized": [
+        [
+          0.00078125,
+          0.453125
+        ],
+        [
+          0.99765625,
+          0.5770833333333333
+        ],
+        [
+          0.9984375,
+          0.9958333333333333
+        ],
+        [
+          0.00078125,
+          0.9958333333333333
+        ]
+      ],
+      "description": "city street without on-street parking\nnormal camera, tilted view\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.82,
+              0.69
+            ],
+            [
+              0.66,
+              0.66
+            ],
+            [
+              0.45,
+              0.65
+            ],
+            [
+              0.24,
+              0.66
+            ],
+            [
+              0.1,
+              0.67
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.33,
+              0.95
+            ],
+            [
+              0.52,
+              0.84
+            ],
+            [
+              0.68,
+              0.77
+            ],
+            [
+              0.8,
+              0.76
+            ],
+            [
+              0.91,
+              0.77
+            ]
+          ]
+        }
+      ]
+    },
+    "15": {
+      "camera": 15,
+      "reference": "cam_15.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0020833333333333333,
+          0.2611111111111111
+        ],
+        [
+          0.446875,
+          0.18518518518518517
+        ],
+        [
+          0.9989583333333333,
+          0.3333333333333333
+        ],
+        [
+          0.9979166666666667,
+          0.9944444444444445
+        ],
+        [
+          0.0010416666666666667,
+          0.9944444444444445
+        ]
+      ],
+      "description": "city street without on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "source": "official arrow image manually digitized for Stage9 known-scene deployment; approximate, not official coordinate GT",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.249,
+              0.238434
+            ],
+            [
+              0.755,
+              0.539146
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.919,
+              0.462633
+            ],
+            [
+              0.354,
+              0.213523
+            ]
+          ]
+        }
+      ]
+    },
+    "16": {
+      "camera": 16,
+      "reference": "cam_16.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0010416666666666667,
+          0.18333333333333332
+        ],
+        [
+          0.9989583333333333,
+          0.2
+        ],
+        [
+          0.9979166666666667,
+          0.9944444444444445
+        ],
+        [
+          0.0010416666666666667,
+          0.9925925925925926
+        ]
+      ],
+      "description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.35,
+              0.22
+            ],
+            [
+              0.25,
+              0.94
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.7,
+              0.95
+            ],
+            [
+              0.54,
+              0.21
+            ]
+          ]
+        }
+      ]
+    },
+    "17": {
+      "camera": 17,
+      "reference": "cam_17.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0,
+          0.2074074074074074
+        ],
+        [
+          0.9979166666666667,
+          0.20555555555555555
+        ],
+        [
+          0.9979166666666667,
+          0.9962962962962963
+        ],
+        [
+          0.0010416666666666667,
+          0.9925925925925926
+        ]
+      ],
+      "description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.37,
+              0.24
+            ],
+            [
+              0.61,
+              0.97
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.97,
+              0.69
+            ],
+            [
+              0.55,
+              0.25
+            ]
+          ]
+        }
+      ]
+    },
+    "18": {
+      "camera": 18,
+      "reference": "cam_18.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0020833333333333333,
+          0.25555555555555554
+        ],
+        [
+          1.0,
+          0.25925925925925924
+        ],
+        [
+          0.9989583333333333,
+          0.9981481481481481
+        ],
+        [
+          0.0010416666666666667,
+          0.9925925925925926
+        ]
+      ],
+      "description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.41,
+              0.3
+            ],
+            [
+              0.19,
+              0.91
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.54,
+              0.93
+            ],
+            [
+              0.54,
+              0.29
+            ]
+          ]
+        }
+      ]
+    },
+    "19": {
+      "camera": 19,
+      "reference": "cam_19.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0010416666666666667,
+          0.337037037037037
+        ],
+        [
+          0.996875,
+          0.34629629629629627
+        ],
+        [
+          0.9979166666666667,
+          0.9944444444444445
+        ],
+        [
+          0.0020833333333333333,
+          0.9925925925925926
+        ]
+      ],
+      "description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "source": "Stage3 digitized official arrow paths only; no reviewed track medoids used",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.51,
+              0.37
+            ],
+            [
+              0.37,
+              0.96
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.66,
+              0.96
+            ],
+            [
+              0.65,
+              0.36
+            ]
+          ]
+        }
+      ]
+    },
+    "20": {
+      "camera": 20,
+      "reference": "cam_20.jpg",
+      "screenshot_size": [
+        1920,
+        1080
+      ],
+      "roi_normalized": [
+        [
+          0.0020833333333333333,
+          0.4740740740740741
+        ],
+        [
+          0.9989583333333333,
+          0.4203703703703704
+        ],
+        [
+          0.9979166666666667,
+          0.9962962962962963
+        ],
+        [
+          0.0010416666666666667,
+          0.9944444444444445
+        ]
+      ],
+      "description": "city street with on-street parking\nnormal camera\n\nmovement 1: through movement\nmovement 2: through movement\n\nnote: \nMovements other than the annotated two are not counted (For example, turning into/from the parking lot/minor street)",
+      "source": "official arrow image manually digitized for Stage9 known-scene deployment; approximate, not official coordinate GT",
+      "routes": [
+        {
+          "moi_id": 1,
+          "movement": "straight",
+          "points": [
+            [
+              0.543,
+              0.469751
+            ],
+            [
+              0.035,
+              0.871886
+            ]
+          ]
+        },
+        {
+          "moi_id": 2,
+          "movement": "straight",
+          "points": [
+            [
+              0.587,
+              0.934164
+            ],
+            [
+              0.732,
+              0.451957
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "split_policy": "Camera-disjoint and source-image-disjoint split into val (parameter/rule tuning) and holdout (strictly held-out final evaluation). All weather/lighting variants of the same AIC21 camera are kept in the same split to prevent scene/geometry leakage.",
+  "gt_summary": {
+    "aic21_track1_dataset_a": "31 videos across 20 cameras; only cam_5.mp4 has an official 1-minute MOI counting GT sample (counting_example_cam_5_1min.csv, first 600 frames at 10 fps). The remaining 30 clips have official ROI polygons and MOI descriptions only, without public counting GT.",
+    "aicc22_custom": "1 real-road clip with class-agnostic vehicle bounding-box and track-ID GT for frames 3..200 (198 annotated frames); no official multi-lane/MOI counting GT.",
+    "evaluation_textured_v1": "Controlled real-texture composite 4-lane clips with source-image-disjoint splits and exact framewise bbox + 24 lane-crossing GT events per clip.",
+    "demo_clips": "demo_synthetic.mp4 provides deterministic synthetic 4-lane functional GT; demo_traffic.mp4 is an unlabeled public road clip."
+  },
+  "val": {
+    "description": "Validation and rule/hyperparameter tuning set (includes AIC21 Stage-1 primary val cameras [4, 10, 18] and dev/calibration cameras [1, 2, 3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 19], plus textured val and demo clips).",
+    "aic21_cameras": [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19],
+    "aic21_primary_val_cameras": [4, 10, 18],
+    "videos": [
+      {
+        "scene_id": "aic21_cam_4",
+        "camera": 4,
+        "role": "primary_val",
+        "files": [
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_4.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_4_dawn.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_4_rain.mp4"
+        ],
+        "variants": ["normal", "dawn", "rain"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_10",
+        "camera": 10,
+        "role": "primary_val",
+        "files": [
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_10.mp4"
+        ],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_18",
+        "camera": 18,
+        "role": "primary_val",
+        "files": [
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_18.mp4"
+        ],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_1",
+        "camera": 1,
+        "role": "dev_calibration",
+        "files": [
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_1.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_1_dawn.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_1_rain.mp4"
+        ],
+        "variants": ["normal", "dawn", "rain"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_2",
+        "camera": 2,
+        "role": "dev_calibration",
+        "files": [
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_2.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_2_rain.mp4"
+        ],
+        "variants": ["normal", "rain"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_3",
+        "camera": 3,
+        "role": "dev_calibration",
+        "files": [
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_3.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_3_rain.mp4"
+        ],
+        "variants": ["normal", "rain"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_6",
+        "camera": 6,
+        "role": "dev_calibration",
+        "files": [
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_6.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_6_snow.mp4"
+        ],
+        "variants": ["normal", "snow"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_7",
+        "camera": 7,
+        "role": "dev_calibration",
+        "files": [
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_7.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_7_dawn.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_7_rain.mp4"
+        ],
+        "variants": ["normal", "dawn", "rain"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_8",
+        "camera": 8,
+        "role": "dev_calibration",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_8.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_9",
+        "camera": 9,
+        "role": "dev_calibration",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_9.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_11",
+        "camera": 11,
+        "role": "dev_calibration",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_11.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_12",
+        "camera": 12,
+        "role": "dev_calibration",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_12.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_13",
+        "camera": 13,
+        "role": "dev_calibration",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_13.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_14",
+        "camera": 14,
+        "role": "dev_calibration",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_14.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_16",
+        "camera": 16,
+        "role": "dev_calibration",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_16.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_17",
+        "camera": 17,
+        "role": "dev_calibration",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_17.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_19",
+        "camera": 19,
+        "role": "dev_calibration",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_19.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "textured_four_lane_val",
+        "role": "synthetic_composite_val",
+        "files": ["data/evaluation_textured_v1/val_traffic.mp4"],
+        "counting_gt_available": true,
+        "counting_gt_file": "data/evaluation_textured_v1/val_traffic.json",
+        "counting_gt_scope": "controlled_composite_four_lane_24_crossings",
+        "detection_tracking_gt_available": true,
+        "detection_tracking_gt_file": "data/evaluation_textured_v1/val_traffic.json"
+      },
+      {
+        "scene_id": "demo_synthetic_four_lane",
+        "role": "functional_smoke_test",
+        "files": ["data/demo_synthetic.mp4"],
+        "counting_gt_available": true,
+        "counting_gt_file": "data/demo_synthetic.json",
+        "counting_gt_scope": "geometric_unit_test_fixture_only",
+        "detection_tracking_gt_available": true,
+        "detection_tracking_gt_file": "data/demo_synthetic.json"
+      },
+      {
+        "scene_id": "demo_public_road",
+        "role": "ui_demo_unlabeled",
+        "files": ["data/demo_traffic.mp4"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      }
+    ]
+  },
+  "holdout": {
+    "description": "Strictly held-out evaluation set; do not tune thresholds, zone polygons, or model weights on these scenes.",
+    "aic21_cameras": [5, 15, 20],
+    "videos": [
+      {
+        "scene_id": "aic21_cam_5",
+        "camera": 5,
+        "role": "holdout_official_gt_camera",
+        "files": [
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_5.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_5_dawn.mp4",
+          "data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_5_rain.mp4"
+        ],
+        "variants": ["normal", "dawn", "rain"],
+        "counting_gt_available": true,
+        "counting_gt_file": "data/AIC21_Track1_Vehicle_Counting/counting_gt_sample/counting_example_cam_5_1min.csv",
+        "counting_gt_scope": "cam_5.mp4 first 60 seconds (frames 1..600 at 10 fps) official MOI exit counts; cam_5_dawn.mp4 and cam_5_rain.mp4 have no public counting GT",
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_15",
+        "camera": 15,
+        "role": "holdout_unlabeled_camera",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_15.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aic21_cam_20",
+        "camera": 20,
+        "role": "holdout_unlabeled_camera",
+        "files": ["data/AIC21_Track1_Vehicle_Counting/Dataset_A/cam_20.mp4"],
+        "variants": ["normal"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "detection_tracking_gt_available": false
+      },
+      {
+        "scene_id": "aicc22_custom_real_road",
+        "role": "holdout_real_road_detection_tracking",
+        "files": ["data/real/AICC22-Custom/AICC22-Custom_Original-video.mp4"],
+        "counting_gt_available": false,
+        "counting_gt_file": null,
+        "counting_gt_scope": "no official lane/MOI counting GT; single-line crossing can only be evaluated if an explicit reference line is supplied",
+        "detection_tracking_gt_available": true,
+        "detection_tracking_gt_file": "data/real/AICC22-Custom/AICC22-Custom_GroundTruth.json"
+      },
+      {
+        "scene_id": "textured_four_lane_holdout",
+        "role": "holdout_synthetic_composite",
+        "files": ["data/evaluation_textured_v1/test_traffic.mp4"],
+        "counting_gt_available": true,
+        "counting_gt_file": "data/evaluation_textured_v1/test_traffic.json",
+        "counting_gt_scope": "controlled_composite_four_lane_24_crossings_source_disjoint",
+        "detection_tracking_gt_available": true,
+        "detection_tracking_gt_file": "data/evaluation_textured_v1/test_traffic.json"
+      }
+    ]
+  }
+}

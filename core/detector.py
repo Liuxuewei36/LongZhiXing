@@ -1,5 +1,6 @@
 """Real YOLO inference and explicitly labeled pixel-based synthetic demo detector."""
 
+from dataclasses import replace
 from utils.paths import project_path
 import cv2
 import numpy as np
@@ -9,6 +10,16 @@ from ultralytics.models.yolo.detect.predict import DetectionPredictor
 from models.custom_modules import register_custom_modules
 from configs import BASELINE_WEIGHTS
 from core.hardware_accel import is_precision_error
+
+GPU_ONNX_PROVIDERS = ("CUDAExecutionProvider", "TensorrtExecutionProvider")
+
+
+def onnxruntime_gpu_available():
+    """检查当前 onnxruntime 是否具备 CUDA 或 TensorRT ExecutionProvider。"""
+    import onnxruntime
+
+    available = list(onnxruntime.get_available_providers())
+    return any(provider in available for provider in GPU_ONNX_PROVIDERS), available
 
 
 class MPSCPUNMSPredictor(DetectionPredictor):
@@ -66,36 +77,90 @@ def baseline_weights():
 class YOLODetector:
     """统一封装 YOLO 检测、车道裁剪批处理与精度降级。"""
 
-    def __init__(self, accelerator, weights=None, warmup=True, lane_tiles=False):
+    def __init__(
+        self,
+        accelerator,
+        weights=None,
+        warmup=True,
+        lane_tiles=False,
+        allow_cpu_fallback=True,
+    ):
         """初始化统一封装 YOLO 检测、车道裁剪批处理与精度降级所需的参数与状态。"""
         register_custom_modules()
         self.accelerator = accelerator
         self.lane_tiles = lane_tiles
+        self.allow_cpu_fallback = allow_cpu_fallback
+        self.resolved_device = accelerator.config.device
+        self.runtime_config = replace(accelerator.config)
         path = project_path(weights) if weights else baseline_weights()
         if not path.is_file():
             raise FileNotFoundError(f"Model does not exist: {path}")
-        self.model = YOLO(str(path), task="detect")
         self.name = path.name
-        if path.suffix == ".onnx":
-            accelerator.config.backend = "onnxruntime"
-            accelerator.config.device = "cpu"
-            accelerator.config.half = False
+        self.is_onnx = path.suffix.lower() == ".onnx"
+        if self.is_onnx:
+            self.runtime_config.backend = "onnxruntime"
+            if self.resolved_device.startswith("cuda"):
+                has_gpu, available = onnxruntime_gpu_available()
+                if not has_gpu:
+                    if not self.allow_cpu_fallback:
+                        raise RuntimeError(
+                            f"ONNX model {self.name} targets {self.resolved_device}, "
+                            f"but onnxruntime lacks GPU providers (available: {available}); "
+                            "silent CPU fallback is disabled"
+                        )
+                    self.runtime_config.device = "cpu"
+                    self.runtime_config.half = False
+            else:
+                self.runtime_config.device = "cpu"
+                self.runtime_config.half = False
+        self.model = YOLO(str(path), task="detect")
         if warmup:
             self.warmup()
+
+    @property
+    def effective_config(self):
+        """返回当前检测器生效的独立推理配置，避免污染共享 accelerator.config。"""
+        return getattr(self, "runtime_config", None) or self.accelerator.config
+
+    def verify_onnx_providers(self):
+        """当目标设备为 CUDA 时，硬断言 ONNX InferenceSession 首位 Provider 必须为 GPU。"""
+        if not getattr(self, "is_onnx", False):
+            return
+        if not getattr(self, "resolved_device", "").startswith("cuda"):
+            return
+        predictor = getattr(self.model, "predictor", None)
+        backend = getattr(predictor, "model", None)
+        session = getattr(backend, "session", None)
+        if session is None:
+            raise RuntimeError(
+                f"ONNX InferenceSession was not initialized for {self.name} on {self.resolved_device}"
+            )
+        providers = list(session.get_providers())
+        if not providers or providers[0] not in GPU_ONNX_PROVIDERS:
+            raise RuntimeError(
+                f"ONNX GPU provider assertion failed for {self.name} "
+                f"(resolved_device={self.resolved_device}): active providers={providers}, "
+                f"expected leading provider in {GPU_ONNX_PROVIDERS}"
+            )
 
     def warmup(self, steps=5, image=None):
         """使用固定输入预热完整推理路径，初始化开销不计入正式帧统计。"""
         image = np.zeros((720, 1280, 3), dtype=np.uint8) if image is None else image
         for _ in range(steps):
             self.detect(image)
-        self.accelerator.synchronize()
+        if self.effective_config.device != "cpu":
+            self.accelerator.synchronize()
 
     def detect(self, frame, conf=None):
         """检测整帧或四车道批次，并将局部检测框映射回原图。"""
-        predictor = (
-            MPSCPUNMSPredictor if self.accelerator.config.device == "mps" else None
-        )
-        kwargs = self.accelerator.predict_kwargs()
+        cfg = self.effective_config
+        predictor = MPSCPUNMSPredictor if cfg.device == "mps" else None
+        kwargs = {
+            **self.accelerator.predict_kwargs(),
+            "device": cfg.device,
+            "half": cfg.half,
+            "imgsz": cfg.imgsz,
+        }
         if conf is not None:
             kwargs["conf"] = conf
         if self.lane_tiles:
@@ -118,18 +183,31 @@ class YOLODetector:
         return result.boxes.data.detach().cpu().numpy()[:, :6]
 
     def _predict(self, source, predictor, kwargs):
-        """仅对不支持的半精度算子重试 FP32，保留所有无关异常。"""
+        """仅对不支持的半精度算子重试 FP32，保留所有无关异常，并在严格模式下校验 ONNX GPU Provider。"""
+        cfg = self.effective_config
         try:
-            return self.model.predict(source, predictor=predictor, **kwargs)
+            results = self.model.predict(source, predictor=predictor, **kwargs)
         except (RuntimeError, NotImplementedError) as error:
-            if not self.accelerator.config.half or not is_precision_error(error):
+            if not cfg.half or not is_precision_error(error):
                 raise
-            self.accelerator.fallback_fp32(error)
-            self.model.model.float()
+            if getattr(self, "is_onnx", False):
+                cfg.half = False
+            else:
+                self.accelerator.fallback_fp32(error)
+                if getattr(self, "runtime_config", None) is not None:
+                    self.runtime_config.half = False
+                self.model.model.float()
             self.model.predictor = None
-            return self.model.predict(
+            results = self.model.predict(
                 source, predictor=predictor, **{**kwargs, "half": False}
             )
+        if (
+            getattr(self, "is_onnx", False)
+            and not getattr(self, "allow_cpu_fallback", True)
+            and getattr(self, "resolved_device", "").startswith("cuda")
+        ):
+            self.verify_onnx_providers()
+        return results
 
 
 class SyntheticDetector:
@@ -142,8 +220,9 @@ class SyntheticDetector:
 
     name = "Synthetic color segmentation (not YOLO)"
 
-    def detect(self, frame):
+    def detect(self, frame, conf=None):
         """根据颜色连通区域返回测试车辆框，不读取真值文件。"""
+        threshold = 0.0 if conf is None else float(conf)
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
         ranges = {
             2: [((0, 120, 120), (10, 255, 255)), ((172, 120, 120), (180, 255, 255))],
@@ -161,6 +240,12 @@ class SyntheticDetector:
             )
             for contour in contours:
                 x, y, w, h = cv2.boundingRect(contour)
-                if 500 < w * h < 18000 and w >= 28 and h >= 22 and h / w > 0.45:
+                if (
+                    500 < w * h < 18000
+                    and w >= 28
+                    and h >= 22
+                    and h / w > 0.45
+                    and 0.95 >= threshold
+                ):
                     rows.append([x, y, x + w, y + h, 0.95, cls])
         return np.asarray(rows, dtype=np.float32).reshape(-1, 6)

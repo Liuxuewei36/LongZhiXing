@@ -1,0 +1,147 @@
+{
+  "schema": "aic21_single_approach_moi_v2",
+  "camera": "cam_10",
+  "source_video": "cam_10.mp4",
+  "source_size": [
+    1920,
+    1080
+  ],
+  "roi_pixels": [
+    [
+      2,
+      228
+    ],
+    [
+      1916,
+      300
+    ],
+    [
+      1916,
+      1076
+    ],
+    [
+      2,
+      1074
+    ]
+  ],
+  "movements": [
+    {
+      "id": 1,
+      "name": "画面左转",
+      "english": "Screen-left (vehicle R)",
+      "official_name": "右转",
+      "image_arrow": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": 2,
+      "name": "下行直行",
+      "english": "Down / through",
+      "official_name": "直行",
+      "image_arrow": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": 3,
+      "name": "画面右转",
+      "english": "Screen-right (vehicle L)",
+      "official_name": "左转",
+      "image_arrow": [
+        1,
+        0
+      ]
+    }
+  ],
+  "approach_polygon": [
+    [
+      0.325,
+      0.212
+    ],
+    [
+      0.524,
+      0.222
+    ],
+    [
+      0.542,
+      0.35
+    ],
+    [
+      0.565,
+      0.46
+    ],
+    [
+      0.644,
+      0.564
+    ],
+    [
+      0.0,
+      0.527
+    ],
+    [
+      0.08,
+      0.45
+    ],
+    [
+      0.202,
+      0.345
+    ]
+  ],
+  "stop_gate": [
+    [
+      0.0,
+      0.527
+    ],
+    [
+      0.644,
+      0.564
+    ]
+  ],
+  "gate_lane_breaks": [
+    0.255,
+    0.693
+  ],
+  "class_map": {
+    "2": "Car",
+    "5": "Car",
+    "7": "Truck"
+  },
+  "exit_margin": 0.045,
+  "lost_confirm_frames": 12,
+  "notes": {
+    "official": "roi_pixels and movement IDs/definitions from supplied AIC21 files",
+    "estimated": "approach polygon, stop gate, gate divisions, class mapping and exit heuristics are initial project-specific estimates from cam_10 footage, not official labels",
+    "gate_lane_breaks": "fraction along stop_gate: camera-left right-turn lane; middle through lanes; camera-right left-turn lane",
+    "class_map": "COCO car/bus -> Car, truck -> Truck is an initial approximation; list_class_id confirms 1 Car and 2 Truck only, not bus or pickup policy.",
+    "excluded": "U-turns, vehicles without sufficient evidence of target approach, non-vehicle classes; no arbitrary EOF count",
+    "display_convention": "Chinese display uses screen directions. M1 official vehicle right = screen left; M3 official vehicle left = screen right; M2 is downward through. Official IDs unchanged."
+  },
+  "supplemental_upward": {
+    "name": "上行通行（辅助）",
+    "entry_gate": [
+      [
+        0.85,
+        0.4
+      ],
+      [
+        0.997,
+        0.4
+      ]
+    ],
+    "count_gate": [
+      [
+        0.77,
+        0.31
+      ],
+      [
+        0.95,
+        0.31
+      ]
+    ],
+    "max_transit_seconds": 15.0,
+    "notes": "Estimated gates for the opposite carriageway; both horizontal gates must be crossed upward by one track. Counts passages on the road, not an official MOI; no inference on disappearance."
+  }
+}
